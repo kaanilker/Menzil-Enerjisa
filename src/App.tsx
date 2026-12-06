@@ -1,11 +1,12 @@
-import { SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ControlPanel } from './ui/Controls/ControlPanel';
 import { KpiStrip } from './ui/KPI/KpiStrip';
 import { MapView } from './ui/Map/MapView';
 import { AnalysisTabs } from './ui/Panels/AnalysisTabs';
 import { LensPanel } from './ui/Panels/LensPanel';
-import { PresetCards, ToolbarActions } from './ui/Panels/Toolbar';
+import { AdvTopbar } from './ui/Panels/AdvTopbar';
+import { RightPanel } from './ui/Panels/RightPanel';
 import { SiteNav } from './ui/SiteNav';
 import { SimplePage } from './ui/Panels/SimplePage';
 import { Tour } from './ui/Panels/Tour';
@@ -21,6 +22,9 @@ export function App() {
   const advanced = useStore((s) => s.advanced);
   const set = useStore((s) => s.set);
   const [drawer, setDrawer] = useState<'ctl' | 'lens' | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const presetId = useStore((s) => s.presetId);
+  const applyPreset = useStore((s) => s.applyPreset);
 
   // 300 ms debounce ile otomatik yeniden hesaplama (ilk açılışta hemen)
   useEffect(() => {
@@ -47,32 +51,38 @@ export function App() {
   if (!advanced) return <><SiteNav /><SimplePage /></>;
 
   return (
-    <>
-    <SiteNav />
-    <div className={'app' + (advanced ? '' : ' simple') + (presentation ? ' present' : '') + (reduce ? ' reduce' : '')}>
-      <header className="top">
-        <PresetCards />
-        <ToolbarActions />
-      </header>
-      {advanced && <KpiStrip />}
+    <div className={'app' + (presentation ? ' present' : '') + (reduce ? ' reduce' : '') + (collapsed ? ' collapsed' : '')}>
+      <AdvTopbar />
+      <KpiStrip />
       <main className="main">
-        {advanced && <aside className="left"><ControlPanel /></aside>}
-        <section className="center">
-          <MapView />
-          {computing && <div className="busy">hesaplanıyor…</div>}
-          {error && <div className="errbar">Hesaplama hatası: {error}</div>}
-          {presentation && <button className="btn exit-present" onClick={() => set({ presentation: false })}><X size={14} /> Sunum modundan çık (Esc)</button>}
-        </section>
-        <aside className="right"><LensPanel /></aside>
+        <aside className="left panel" aria-label="Parametreler">
+          <div className="panel-header">
+            <h2 className="panel-title">Parametreler</h2>
+            <button className="text-link" onClick={() => applyPreset(presetId ?? 'normal')}>Sıfırla</button>
+          </div>
+          <ControlPanel />
+        </aside>
+        <div className="center-col">
+          <section className="center" aria-label="Marmara şarj ağı haritası">
+            <MapView />
+            {computing && <div className="busy">hesaplanıyor…</div>}
+            {error && <div className="errbar">Hesaplama hatası: {error}</div>}
+            {presentation && <button className="btn exit-present" onClick={() => set({ presentation: false })}><X size={14} /> Sunum modundan çık (Esc)</button>}
+          </section>
+          <section className="bottom panel">
+            <button className="collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed} aria-label={collapsed ? 'Analizi aç' : 'Analizi küçült'}><ChevronDown size={16} className={collapsed ? 'rot' : ''} /></button>
+            {!collapsed && <AnalysisTabs />}
+            {collapsed && <button className="collapsed-t" onClick={() => setCollapsed(false)}>Analiz tabloları ve grafikler</button>}
+          </section>
+        </div>
+        <aside className="right"><RightPanel /></aside>
       </main>
-      {advanced && <section className="bottom"><AnalysisTabs /></section>}
-      {advanced && <div className="mobile-bar">
+      <div className="mobile-bar">
         <button onClick={() => setDrawer(drawer === 'ctl' ? null : 'ctl')}><SlidersHorizontal size={16} /> Parametreler</button>
         <button onClick={() => setDrawer(drawer === 'lens' ? null : 'lens')}>Yolculuk</button>
-      </div>}
+      </div>
       {drawer && <div className="drawer" onClick={() => setDrawer(null)}><div onClick={(e) => e.stopPropagation()}>{drawer === 'ctl' ? <ControlPanel /> : <LensPanel />}</div></div>}
       <Tour />
     </div>
-    </>
   );
 }

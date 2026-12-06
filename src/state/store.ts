@@ -42,6 +42,7 @@ interface State {
   page: 'home' | 'how' | 'about';
   reduceMotion: boolean;
   tab: TabId;
+  rightTab: 'stations' | 'journey';
   tour: number | null;
   opt: OptState;
 
@@ -83,7 +84,7 @@ export const useStore = create<State>((set, get) => ({
   advanced: false,
   page: 'home',
   reduceMotion: prefersReduced,
-  tab: 'queue',
+  tab: 'queue', rightTab: 'stations',
   tour: null,
   opt: emptyOpt(),
 

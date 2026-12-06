@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, Info, X, Zap } from 'lucide-react';
 import { useStore } from '../../state/store';
 import { MapView } from '../Map/MapView';
+import { Theory } from './Theory';
 import { fmtMin } from '../common/format';
 
 const CHOICES = [
@@ -66,6 +68,7 @@ export function SimplePage() {
     else answer = `Her 100 sürücüden yaklaşık ${pct(k.mki)}’i şarj yüzünden yolda sorun yaşıyor.` + (hard ? ` En çok zorlanan yer: ${hard}.` : '');
   }
   const added = opt.steps.filter((s) => s.kind === 'add').length;
+  const newIds = new Set(opt.steps.filter((q) => q.kind === 'add' && q.stationId).map((q) => q.stationId as string));
   const done = opt.before && !opt.running && res;
   const checks = res ? [
     { t: 'Her şehre gidilebiliyor mu?', d: 'Sürücü, bataryası bitmeden her şehre varabiliyor mu?', ok: res.kpi.g1ok as boolean | null, yes: 'Evet, her yere varılıyor', no: 'Bazı yerlere varılamıyor' },
@@ -79,79 +82,88 @@ export function SimplePage() {
   return (
     <main className="page">
       {page === 'home' && <>
-      <section className="hero wrap hero2">
-        <span className="pill">Şarj ağı planlama aracı</span>
-        <h1>Yeni şarj istasyonu nereye kurulmalı? Kurmadan önce görün.</h1>
-        <p>MENZİL, şehirler arası yollarda sürücülerin nerede sırada bekleyeceğini ve nerede yolda kalacağını hesaplar; yeni istasyonun en çok işe yarayacağı yeri önerir.</p>
-        <div className="hero-btns">
-          <button className="nbtn blue" onClick={() => go('demo')}>Canlı denemeye geç</button>
-          <button className="nbtn" onClick={() => { window.scrollTo(0, 0); set({ advanced: true }); }}>Modeli incele</button>
-        </div>
-      </section>
-
-      <Sec id="demo" cls="demo">
-        <h2>Kendiniz deneyin.</h2>
-        <div className="mock">
-          <div className="choices" role="group" aria-label="Durum seç">
-            {CHOICES.map((c) => <button key={c.id} className={presetId === c.id ? 'on' : ''} onClick={() => { if (!opt.running) { resetStations(); applyPreset(c.id); } }}>{c.t}</button>)}
+      <div className="ws">
+        <div className="ws-toolbar">
+          <div className="ws-chips" role="group" aria-label="Senaryo seçimi">
+            {CHOICES.map((c) => <button key={c.id} className={`ws-chip${presetId === c.id ? ' active' : ''}`} disabled={opt.running} onClick={() => { if (!opt.running) { resetStations(); applyPreset(c.id); } }}>{c.t}</button>)}
           </div>
-          <p className="answer" key={answer} aria-live="polite">{answer}</p>
-          {res && (
-            <div className="bignums">
-              <div><b><CountUp value={res.kpi.mki * 100} fmt={(v) => v.toFixed(v < 10 ? 1 : 0).replace('.', ',') + '%'} /></b><span>sorun yaşayan sürücü</span></div>
-              <div><b><CountUp value={res.kpi.meanWait} fmt={(v) => fmtMin(v)} /></b><span>ortalama sıra bekleme</span></div>
-              <div><b>{open.length} / {devs}</b><span>açık istasyon / şarj cihazı</span></div>
+          <span className="ws-sample"><Info size={14} strokeWidth={1.75} aria-hidden /> Veriler örnek amaçlıdır</span>
+        </div>
+        <section className="ws-wrap" aria-label="Canlı ağ benzetimi">
+          <div className="ws-mock">
+            <div className="ws-left">
+              <p className={`ws-verdict${res ? '' : ' loading'}`} key={answer} aria-live="polite">{opt.running ? 'En uygun yeni istasyon yerleri hesaplanıyor…' : answer}</p>
+              {res && (
+                <div className="ws-nums">
+                  <div className="ws-stat"><span className={`ws-val ${res.kpi.mki >= 0.1 ? 'warn' : 'ok'}`}><CountUp value={res.kpi.mki * 100} fmt={(v) => '%' + v.toFixed(v < 10 ? 1 : 0).replace('.', ',')} /></span><span className="ws-cap">sorun yaşayan sürücü</span></div>
+                  <div className="ws-stat"><span className={`ws-val ${res.kpi.meanWait >= 12 ? 'warn' : ''}`}><CountUp value={res.kpi.meanWait} fmt={(v) => fmtMin(v)} /></span><span className="ws-cap">ortalama sıra bekleme</span></div>
+                  <div className="ws-stat"><span className="ws-val">{open.length} / {devs}</span><span className="ws-cap">açık istasyon / cihaz</span></div>
+                </div>
+              )}
+              <div className="ws-action">
+                {!opt.running
+                  ? <button className="ws-primary" onClick={runOptimize}>İstasyon ekle <ArrowRight size={15} strokeWidth={1.75} aria-hidden /></button>
+                  : <button className="ws-primary" onClick={cancelOpt}>Aranıyor… (durdur)</button>}
+                {done && (
+                  <div className="ws-after" aria-live="polite">
+                    <div className="ws-after-h">Önce %{pct(opt.before!.kpi.mki)} → Sonra %{pct(res!.kpi.mki)}</div>
+                    <div className="ws-after-d">{added > 0 ? `+${added} istasyon (haritada “yeni” yazanlar)` : 'Eklemeye değer yeni bir istasyon bulunamadı'}</div>
+                    <button className="ws-link" onClick={resetStations}>İlk haline dön</button>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-          <div className="mapbox"><MapView calm /></div>
-          <div className="mock-foot">
-            <p className="legend-line"><i className="d g" /> rahat <i className="d o" /> kalabalık <i className="d b" /> akan araçlar</p>
-            {!opt.running
-              ? <button className="nbtn blue" onClick={runOptimize}>İstasyon ekle</button>
-              : <button className="nbtn" onClick={cancelOpt}>Aranıyor… (durdur)</button>}
+            <div className="ws-right">
+              <div className="ws-map"><MapView calm /></div>
+              <div className="ws-mapbar">
+                <div className="ws-legend">
+                  <span><i className="d g" />rahat</span>
+                  <span><i className="d o" />kalabalık</span>
+                  <span><i className="d x" />kapalı</span>
+                  <span><i className="d b" />akan araçlar</span>
+                </div>
+                <span className="ws-note">Marmara koridoru</span>
+              </div>
+            </div>
           </div>
-          {done && (
-            <div className="after2">
-              <b>Önce %{pct(opt.before!.kpi.mki)} → Sonra %{pct(res!.kpi.mki)}</b>
-              <span>{added > 0 ? `+${added} istasyon (haritada “yeni” yazanlar)` : 'Eklemeye değer yeni bir istasyon bulunamadı'}</span>
-              <button className="link" onClick={resetStations}>İlk haline dön</button>
+        </section>
+        <section className="ws-lower" aria-label="Ağ testleri ve istasyon listesi">
+          <div>
+            <h2 className="ws-title">Ağ üç testi geçiyor mu?</h2>
+            <div className="ws-tests">
+              {checks.map((c) => (
+                <div key={c.t} className="ws-test">
+                  <p className="ws-q">{c.t}</p>
+                  {c.ok == null ? <span className="ws-badge">Hesaplanıyor…</span> : <span className={`ws-badge ${c.ok ? 'ok' : 'warn'}`}>{c.ok ? <Check size={13} strokeWidth={2} aria-hidden /> : <X size={13} strokeWidth={2} aria-hidden />}{c.ok ? c.yes : c.no}</span>}
+                </div>
+              ))}
             </div>
-          )}
-        </div>
-      </Sec>
-
-      <Sec id="kontrol" cls="checks band">
-        <h2>Ağ üç testi geçiyor mu?</h2>
-        <div className="feats">
-          {checks.map((c) => (
-            <div key={c.t} className="feat">
-              <h3>{c.t}</h3>
-              <p>{c.d}</p>
-              {c.ok == null ? <b className="w">Hesaplanıyor…</b> : <b className={c.ok ? 'y' : 'n'}>{c.ok ? c.yes : c.no}</b>}
-            </div>
-          ))}
-        </div>
-        {res && (
-          <div className="tdet in2">
-            <h3 className="tt">İstasyonlar tek tek</h3>
-            <div className="tcard">
+          </div>
+          <div>
+            <h2 className="ws-title">İstasyonlar tek tek</h2>
+            <div className="ws-tcard">
               <table>
                 <thead><tr><th>İstasyon</th><th>Cihaz</th><th>Doluluk</th><th>Ortalama bekleme</th></tr></thead>
                 <tbody>
-                  {[...res.stations].filter((x) => x.stat).sort((a, b) => b.stat!.wqMin - a.stat!.wqMin).map((x) => (
-                    <tr key={x.id}>
-                      <td>{x.name.replace(' (Hatay)', '')}{!x.open && <em> (kapalı)</em>}</td>
-                      <td>{x.devices}</td>
-                      <td>%{Math.min(100, Math.round(x.stat!.rho * 100))}</td>
-                      <td><b className={x.stat!.violates || x.stat!.overloaded ? 'n' : 'y'}>{x.stat!.overloaded ? 'çok uzun' : fmtMin(x.stat!.wqMin)}</b></td>
-                    </tr>
-                  ))}
+                  {res && [...res.stations].filter((x) => x.stat).sort((a, b) => b.stat!.wqMin - a.stat!.wqMin).slice(0, 8).map((x) => {
+                    const occ = Math.min(100, Math.round(x.stat!.rho * 100));
+                    const bad = x.stat!.violates || x.stat!.overloaded;
+                    const isNew = newIds.has(x.id);
+                    return (
+                      <tr key={x.id}>
+                        <td><span className="ws-st"><Zap size={14} strokeWidth={1.75} color={!x.open ? '#6b7280' : isNew ? '#2563eb' : '#16a34a'} aria-hidden />{x.name.replace(' (Hatay)', '')}{!x.open && <span className="ws-closed">(kapalı)</span>}{isNew && <span className="ws-new">yeni</span>}</span></td>
+                        <td>{x.devices}</td>
+                        <td><span className="ws-occ"><span className="ws-bar"><span className={occ >= 75 ? 'high' : ''} style={{ width: `${occ}%` }} /></span>%{occ}</span></td>
+                        <td className={bad ? 'ws-warnt' : ''}>{x.stat!.overloaded ? 'çok uzun' : fmtMin(x.stat!.wqMin)}{bad && !x.stat!.overloaded ? ' · çok uzun' : ''}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
-        )}
-      </Sec>
+        </section>
+      </div>
 
       <Sec cls="more-sec">
         <div className="more">
@@ -189,6 +201,12 @@ export function SimplePage() {
       </>}
       {page === 'about' && <>
       <section className="hero wrap page-head"><h1>Proje ve yol haritası</h1></section>
+      <Sec id="teori" cls="band theory">
+        <h2>Kuramsal altyapı</h2>
+        <p className="lead2">MENZİL altı bileşenden oluşur. Her biri ayrı doğrulanır ve sonuç, adımların birleşiminden çıkar.</p>
+        <Theory />
+      </Sec>
+
       <Sec id="kimin" cls="who">
         <h2>Kimin işine yarar?</h2>
         <div className="feats">
