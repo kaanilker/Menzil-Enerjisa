@@ -57,7 +57,7 @@ export function sanitizeParams(p: Params): Params {
     budgetK: Math.round(c(n(p.budgetK, D.budgetK), 0, 20)),
     deviceCost: p.deviceCost === 'low' || p.deviceCost === 'high' ? p.deviceCost : 'mid',
     deltaKm: c(n(p.deltaKm, D.deltaKm), 5, 30),
-    stepPct: p.stepPct === 10 ? 10 : 5,
+    stepPct: ([1, 2, 5, 10] as number[]).includes(p.stepPct) ? p.stepPct : 2,
     failureRate: c(n(p.failureRate, D.failureRate), 0, 50),
     seed: Math.round(n(p.seed, D.seed)),
     quakeOn: !!p.quakeOn,

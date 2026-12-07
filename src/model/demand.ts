@@ -14,7 +14,11 @@ export function calibrateK(net: Network): number {
   return (CALIBRATION_REF.perDay * d * d) / (a.pop * b.pop);
 }
 
-/** Günlük toplam (iki yön) araç akışı F_ij. d_ij: kuş uçuşu (haversine). */
+/**
+ * Günlük toplam (iki yön) araç akışı F_ij. d_ij: kuş uçuşu (haversine).
+ * Not: yol katsayısı (roadCoef) d'yi tüm çiftlerde aynı oranda ölçekler; K kalibrasyonu da aynı
+ * d ile yapıldığından F_ij üzerinde etkisi tam olarak sıfırdır (K·d⁻² oranı değişmez).
+ */
 export function gravityFlow(net: Network, i: number, j: number, K: number): number {
   const a = net.nodes[i], b = net.nodes[j];
   const d = Math.max(1, haversine(a.lat, a.lon, b.lat, b.lon));

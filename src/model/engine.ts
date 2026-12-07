@@ -1,4 +1,4 @@
-import { DEFAULT_PARAMS } from '../data/presets';
+import { DEFAULT_DEVICES, DEFAULT_PARAMS } from '../data/presets';
 import { EDGES } from '../data/edges';
 import { NODES } from '../data/nodes';
 import { buildDemand } from './demand';
@@ -34,7 +34,8 @@ export function energyParams(p: Params): EnergyParams {
   };
 }
 
-export function defaultStations(cities: CityNode[] = NODES, devices = 4): StationSpec[] {
+/** Varsayılan cihaz sayısı: normal günde ağ kararlı (ρ<1) ama 1–2 istasyon bekleme sınırını aşar; Bayram/kış/2030'da taşar. */
+export function defaultStations(cities: CityNode[] = NODES, devices = DEFAULT_DEVICES): StationSpec[] {
   return cities.filter((c) => c.pop > 0).map((c) => ({ id: c.id, devices, enabled: true }));
 }
 
@@ -60,6 +61,8 @@ export interface EvalResult {
   stalls: Stall[];
   convergence: number[];
   converged: boolean;
+  saturated: boolean;
+  gap: number;
   iterations: number;
   n1: (N1Item & { name: string })[];
   failed: string[];
@@ -125,6 +128,8 @@ export function evaluate(params: Params, stations: StationSpec[], opts: EvalOpti
     stalls,
     convergence: eq.convergence,
     converged: eq.converged,
+    saturated: eq.saturated,
+    gap: eq.gap,
     iterations: eq.iterations,
     n1,
     failed: [...failed].map((i) => net.nodes[i].id),
@@ -167,19 +172,21 @@ function stallPoint(net: Network, open: Set<number>, ep: EnergyParams, od: OD, o
   for (let u = od.d; u !== -1; u = prev[u]) path.push(u);
   path.reverse();
   let soc = ep.startPct;
-  let at = path.length > 1 ? Math.floor(path.length / 2) : 0;
-  let frac = 0;
+  // Gerçek tüketimle kalma noktası bulunamazsa (model yuvarlaması muhafazakâr olduğu için),
+  // rezerv payının en çok daraldığı segmentin sonu işaretlenir — keyfi orta nokta değil.
+  let at = 0, frac = 0, minMargin = Infinity;
   for (let k = 1; k < path.length; k++) {
-    if (open.has(path[k - 1])) soc = 100;
+    if (k > 1 && open.has(path[k - 1])) soc = 100; // başlangıçta şarj yok (model ile aynı)
     const seg = adj[path[k - 1]].find((e) => e.to === path[k])!.len;
     const use = exactPct(seg, ep);
     if (soc - use < ep.reservePct) { at = k - 1; frac = Math.max(0, (soc - ep.reservePct) / use); break; }
     soc -= use;
+    if (soc - ep.reservePct < minMargin) { minMargin = soc - ep.reservePct; at = k - 1; frac = 1; }
   }
   const a = net.nodes[path[at]];
   const b = net.nodes[path[Math.min(path.length - 1, at + 1)]];
   return { od: oi, lat: a.lat + (b.lat - a.lat) * frac, lon: a.lon + (b.lon - a.lon) * frac, flow: od.flow, path };
 }
 
-export { DEFAULT_PARAMS };
+export { DEFAULT_DEVICES, DEFAULT_PARAMS };
 export type { EqResult };

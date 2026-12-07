@@ -1,0 +1,1711 @@
+
+About
+Platform
+
+Expand
+
+
+
+
+
+
+
+
+
+
+
+
+
+Use as reference
+Export
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MENZİL — EV Şarj Ağı Karar Destek</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #f9fafb;
+        --surface: #ffffff;
+        --surface-muted: #e9e9eb;
+        --map-outer: #f3f2f0;
+        --map-field: #f3f3f3;
+        --ink: #1d1d1b;
+        --ink-strong: #222222;
+        --muted: #6b6b66;
+        --muted-2: #777777;
+        --muted-3: #999999;
+        --border: #e8e7e2;
+        --border-strong: #d9d9d4;
+        --blue: #2563eb;
+        --blue-hover: #1d4ed8;
+        --blue-soft: #e8f0fb;
+        --green: #2e7d32;
+        --green-soft: #e6f3e8;
+        --amber: #b26a00;
+        --amber-stroke: #d97706;
+        --amber-soft: #fff3e0;
+        --red: #c62828;
+        --red-stroke: #dc2626;
+        --red-soft: #fde8e8;
+        --offline-stroke: #d1d5db;
+        --offline-soft: #f3f4f6;
+        --radius-card: 14px;
+        --radius-row: 12px;
+        --radius-map: 16px;
+        --radius-pill: 9999px;
+        --shadow-card: 0 2px 10px rgba(29, 29, 27, 0.03);
+        --font-display: 'Space Grotesk', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+      /* App Shell */
+      .app {
+        display: grid;
+        grid-template-rows: 64px auto 1fr;
+        height: 100vh;
+        width: 100vw;
+        max-width: 1600px;
+        margin: 0 auto;
+        background: var(--paper);
+      }
+      /* Top Navigation Bar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        gap: 16px;
+        z-index: 20;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .brand-mark {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--blue);
+        display: grid;
+        place-items: center;
+      }
+      .brand-name {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 1.6px;
+        color: var(--ink);
+      }
+      .demo-pill {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        background: var(--paper);
+        border: 1px solid var(--border);
+        padding: 3px 8px;
+        border-radius: var(--radius-pill);
+        text-transform: uppercase;
+      }
+      /* Scenario Pills */
+      .scenarios {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+      }
+      .scenario-btn {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        padding: 7px 14px;
+        cursor: pointer;
+        transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+        white-space: nowrap;
+      }
+      .scenario-btn:hover {
+        color: var(--ink);
+        border-color: var(--muted-2);
+      }
+      .scenario-btn.active {
+        background: var(--blue);
+        color: #ffffff;
+        border-color: var(--blue);
+      }
+      .scenario-btn:active {
+        transform: scale(0.98);
+      }
+      /* Right Actions */
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--blue);
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 9px 18px;
+        cursor: pointer;
+        transition: background 150ms ease, transform 120ms ease;
+      }
+      .btn-primary:hover {
+        background: var(--blue-hover);
+      }
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+      .btn-primary.running {
+        background: var(--ink);
+      }
+      .mode-switch {
+        display: inline-flex;
+        align-items: center;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+      }
+      .mode-seg {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted-2);
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        padding: 5px 11px;
+        cursor: pointer;
+        transition: background 180ms ease, color 180ms ease;
+      }
+      .mode-seg.active {
+        background: var(--surface);
+        color: var(--blue);
+        box-shadow: 0 1px 3px rgba(29, 29, 27, 0.08);
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: color 150ms ease, border-color 150ms ease;
+      }
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-strong);
+      }
+      /* KPI Strip */
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: 1.5fr auto auto auto;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 24px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--border);
+      }
+      .verdict-box {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+      }
+      .gauge-wrap {
+        position: relative;
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+      }
+      .gauge-val {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .verdict-text {
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .verdict-text strong {
+        color: var(--ink-strong);
+        font-weight: 600;
+      }
+      .diff-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--green);
+        background: var(--green-soft);
+        padding: 2px 8px;
+        border-radius: var(--radius-pill);
+        vertical-align: middle;
+      }
+      /* 3 Tests */
+      .tests-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      .test-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 6px 11px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .dot-ok {
+        background: var(--green);
+      }
+      .dot-warn {
+        background: var(--amber-stroke);
+      }
+      .dot-bad {
+        background: var(--red-stroke);
+      }
+      /* Figures */
+      .kpi-figures {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .kpi-item {
+        display: flex;
+        flex-direction: column;
+      }
+      .kpi-num {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      /* Main Workspace */
+      .workspace {
+        display: grid;
+        grid-template-columns: 264px 1fr 336px;
+        gap: 16px;
+        padding: 16px 24px;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .app.simple-mode .workspace {
+        grid-template-columns: 1fr 336px;
+      }
+      .app.simple-mode .panel-left {
+        display: none;
+      }
+      /* Cards */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .text-link {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--blue);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 2px 4px;
+      }
+      .text-link:hover {
+        text-decoration: underline;
+      }
+      /* Left Panel: Parameters */
+      .panel-body {
+        padding: 16px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .control-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .control-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .control-val {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--blue);
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--surface-muted);
+        border-radius: 99px;
+        outline: none;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--blue);
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(29, 29, 27, 0.25);
+        cursor: pointer;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-row);
+      }
+      .switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        background: var(--border-strong);
+        border-radius: 99px;
+        border: none;
+        cursor: pointer;
+        transition: background 150ms ease;
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        transition: transform 150ms ease;
+      }
+      .switch.on {
+        background: var(--red);
+      }
+      .switch.on::after {
+        transform: translateX(16px);
+      }
+      .note-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--muted-3);
+      }
+      /* Center: Map Hero */
+      .map-stage {
+        position: relative;
+        background: var(--map-field);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-map);
+        overflow: hidden;
+        min-height: 0;
+      }
+      #networkCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+      }
+      #networkCanvas:active {
+        cursor: grabbing;
+      }
+      .map-overlay-top-left {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 5;
+      }
+      .opt-banner {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--blue);
+        border-radius: var(--radius-pill);
+        padding: 7px 14px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--ink);
+      }
+      .opt-banner.visible {
+        display: inline-flex;
+      }
+      .opt-banner strong {
+        color: var(--green);
+      }
+      .map-overlay-top-right {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 5;
+      }
+      .map-pill {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        padding: 5px 12px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: var(--shadow-card);
+      }
+      .zoom-btn {
+        background: none;
+        border: none;
+        color: var(--muted-2);
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0 2px;
+      }
+      .zoom-btn:hover {
+        color: var(--ink);
+      }
+      .map-overlay-bottom-left {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        z-index: 5;
+      }
+      .legend-pill {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        padding: 7px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: var(--ink);
+        box-shadow: var(--shadow-card);
+      }
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .map-overlay-bottom-right {
+        position: absolute;
+        bottom: 14px;
+        right: 14px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      /* Right Panel: Tabs (İstasyonlar / Yolculuk) */
+      .tabs-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1px solid var(--border);
+        background: var(--paper);
+        padding: 4px;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .tab-btn {
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        background: transparent;
+        border: none;
+        border-radius: 9px;
+        padding: 8px 10px;
+        cursor: pointer;
+        transition: background 150ms ease, color 150ms ease;
+      }
+      .tab-btn.active {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(29, 29, 27, 0.06);
+      }
+      .tab-content {
+        display: none;
+        flex-direction: column;
+        padding: 12px;
+        gap: 8px;
+        overflow-y: auto;
+        min-height: 0;
+        flex: 1;
+      }
+      .tab-content.active {
+        display: flex;
+      }
+      /* Station Row */
+      .station-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-row);
+        cursor: pointer;
+        transition: border-color 150ms ease, background 150ms ease;
+      }
+      .station-row:hover {
+        border-color: var(--blue);
+        background: #fafcff;
+      }
+      .station-row.selected {
+        border-color: var(--blue);
+        background: var(--blue-soft);
+      }
+      .st-ring {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid var(--green);
+        background: var(--green-soft);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--green);
+      }
+      .st-ring.busy {
+        border-color: var(--amber-stroke);
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+      .st-ring.bad {
+        border-color: var(--red-stroke);
+        background: var(--red-soft);
+        color: var(--red);
+      }
+      .st-ring.off {
+        border-color: var(--offline-stroke);
+        background: var(--offline-soft);
+        color: var(--muted-2);
+      }
+      .st-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .st-name {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tag-new {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--blue);
+        background: var(--blue-soft);
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        text-transform: uppercase;
+      }
+      .st-meta {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .st-status {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+      .st-ok {
+        color: var(--green);
+      }
+      .st-busy {
+        color: var(--amber);
+      }
+      .st-bad {
+        color: var(--red);
+      }
+      .st-off {
+        color: var(--muted-2);
+      }
+      /* Journey Inspector */
+      .route-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-row);
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .chart-card {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-row);
+        padding: 12px;
+      }
+      .chart-title {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 8px;
+      }
+      .time-bar {
+        display: flex;
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .tb-drive {
+        background: var(--blue);
+      }
+      .tb-charge {
+        background: #60a5fa;
+      }
+      .tb-wait {
+        background: var(--amber-stroke);
+      }
+      .time-legend {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .route-summary {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+        padding: 4px 2px;
+      }
+      .route-summary strong {
+        color: var(--ink);
+      }
+      @media (max-width: 1180px) {
+        .workspace {
+          grid-template-columns: 230px 1fr 290px;
+          padding: 12px 16px;
+        }
+        .kpi-strip {
+          grid-template-columns: 1fr auto;
+          padding: 10px 16px;
+        }
+        .tests-group {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+<div style="position:sticky;top:0;z-index:99999;background:#b45309;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center">TASARIM TASLAĞI — buradaki sayılar elle yazılmış örnek değerlerdir, MENZİL modelinin çıktısı DEĞİLDİR. Gerçek hesap için uygulamayı (npm run dev) kullanın.</div>
+    <div class="app" id="appRoot">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#ffffff" stroke="none">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z" />
+            </svg>
+          </div>
+          <span class="brand-name">MENZİL</span>
+          <span class="demo-pill">Örnek veri</span>
+        </div>
+        <nav class="scenarios" aria-label="Senaryo seçimi">
+          <button class="scenario-btn" data-scenario="normal">Sıradan gün</button>
+          <button class="scenario-btn active" data-scenario="holiday">Bayram</button>
+          <button class="scenario-btn" data-scenario="winter">Soğuk kış</button>
+          <button class="scenario-btn" data-scenario="quake">Deprem</button>
+        </nav>
+        <div class="top-actions">
+          <button class="btn-primary" id="optimizeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span id="optimizeLabel">Ağı iyileştir</span>
+          </button>
+          <div class="mode-switch" role="group" aria-label="Görünüm modu">
+            <button class="mode-seg" data-mode="simple">Basit</button>
+            <button class="mode-seg active" data-mode="detailed">Ayrıntılı</button>
+          </div>
+          <button class="icon-btn" id="motionToggle" title="Animasyonları aç/kapat" aria-label="Animasyonları aç veya kapat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <!-- KPI Strip -->
+      <section class="kpi-strip" aria-live="polite">
+        <div class="verdict-box">
+          <div class="gauge-wrap">
+            <svg width="52" height="52" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="21" fill="none" stroke="#e8e7e2" stroke-width="5" />
+              <circle id="gaugeArc" cx="26" cy="26" r="21" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="132" stroke-dashoffset="116" stroke-linecap="round" transform="rotate(-90 26 26)" />
+            </svg>
+            <div class="gauge-val" id="kpiIssuePct">%12</div>
+          </div>
+          <div class="verdict-text" id="verdictText">
+            <strong>Her 100 sürücüden 12'si</strong> şarj yüzünden sorun yaşıyor. En çok zorlanan yer: <strong>Bolu</strong>.
+          </div>
+        </div>
+        <div class="tests-group" aria-label="Ağ testleri">
+          <div class="test-pill"><span class="status-dot dot-ok" id="dotReach"></span>Yol var</div>
+          <div class="test-pill"><span class="status-dot dot-warn" id="dotQueue"></span>Sıra kısa</div>
+          <div class="test-pill"><span class="status-dot dot-warn" id="dotBackup"></span>Yedek var</div>
+        </div>
+        <div class="kpi-figures">
+          <div class="kpi-item">
+            <span class="kpi-num" id="kpiWait">14 dk</span>
+            <span class="kpi-label">Ort. bekleme</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num" id="kpiStations">32 / 86</span>
+            <span class="kpi-label">İstasyon / cihaz</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-num" id="kpiRange">340 km</span>
+            <span class="kpi-label">Araç menzili</span>
+          </div>
+        </div>
+      </section>
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Left Panel: Key Parameters -->
+        <aside class="panel panel-left" aria-label="Parametreler">
+          <div class="panel-header">
+            <h2 class="panel-title">Parametreler</h2>
+            <button class="text-link" id="resetParamsBtn">Sıfırla</button>
+          </div>
+          <div class="panel-body">
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="sliderTraffic">Trafik yoğunluğu</label>
+                <span class="control-val" id="valTraffic">3,5×</span>
+              </div>
+              <input type="range" id="sliderTraffic" min="1" max="4.5" step="0.5" value="3.5" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="sliderRange">Araç menzili</label>
+                <span class="control-val" id="valRange">340 km</span>
+              </div>
+              <input type="range" id="sliderRange" min="200" max="500" step="20" value="340" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="sliderPower">Şarj gücü</label>
+                <span class="control-val" id="valPower">150 kW</span>
+              </div>
+              <input type="range" id="sliderPower" min="50" max="350" step="25" value="150" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label class="control-label" for="sliderReserve">Yedek batarya eşiği</label>
+                <span class="control-val" id="valReserve">%15</span>
+              </div>
+              <input type="range" id="sliderReserve" min="5" max="30" step="5" value="15" />
+            </div>
+            <div class="toggle-row">
+              <span class="control-label">Fay hattı kesintisi</span>
+              <button class="switch" id="quakeSwitch" role="switch" aria-checked="false" aria-label="Fay hattı kesintisi"></button>
+            </div>
+            <div class="note-footer">
+              Hesaplama tarayıcıda çalışır. Konum, trafik ve fay hattı verileri örnek amaçlıdır.
+            </div>
+          </div>
+        </aside>
+        <!-- Center: Interactive Marmara Network Map -->
+        <section class="map-stage" aria-label="Marmara şarj ağı haritası">
+          <canvas id="networkCanvas" role="img" aria-label="Marmara bölgesi elektrikli araç şarj istasyonları ve canlı trafik akışı haritası"></canvas>
+          <div class="map-overlay-top-left">
+            <div class="opt-banner" id="optBanner">
+              <span id="optSummary">Önce %12 → <strong>Sonra %2</strong> (+3 istasyon)</span>
+              <button class="text-link" id="revertOptBtn">İlk haline dön</button>
+            </div>
+          </div>
+          <div class="map-overlay-top-right">
+            <div class="map-pill">
+              <button class="zoom-btn" id="zoomIn" aria-label="Yakınlaştır">+</button>
+              <span style="color:var(--border-strong)">|</span>
+              <button class="zoom-btn" id="zoomOut" aria-label="Uzaklaştır">−</button>
+            </div>
+            <div class="map-pill">100 km</div>
+          </div>
+          <div class="map-overlay-bottom-left">
+            <div class="legend-pill">
+              <span class="legend-item"><span class="status-dot dot-ok"></span>RAHAT</span>
+              <span class="legend-item"><span class="status-dot dot-warn"></span>KALABALIK</span>
+              <span class="legend-item"><span class="status-dot dot-bad"></span>SORUNLU</span>
+              <span class="legend-item"><span class="status-dot" style="background:var(--blue)"></span>ARAÇLAR</span>
+            </div>
+          </div>
+          <div class="map-overlay-bottom-right">Marmara Koridoru · Model</div>
+        </section>
+        <!-- Right Panel: Stations & Journey Inspector -->
+        <aside class="panel" aria-label="İstasyon ve yolculuk inceleme">
+          <div class="tabs-bar" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="stations">İstasyonlar</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="journey">Yolculuk</button>
+          </div>
+          <!-- Tab 1: Stations -->
+          <div class="tab-content active" id="tab-stations">
+            <!-- Populated by JS -->
+          </div>
+          <!-- Tab 2: Journey Inspector -->
+          <div class="tab-content" id="tab-journey">
+            <div class="route-header">
+              <span>İstanbul → Bolu</span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">262 km</span>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Batarya seviyesi (%)</div>
+              <svg width="100%" height="118" viewBox="0 0 280 118" aria-label="Batarya grafiği">
+                <!-- Grid lines -->
+                <line x1="28" y1="16" x2="270" y2="16" stroke="#e8e7e2" stroke-width="1" />
+                <line x1="28" y1="56" x2="270" y2="56" stroke="#e8e7e2" stroke-width="1" />
+                <!-- Reserve threshold 15% -->
+                <line x1="28" y1="88" x2="270" y2="88" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3" />
+                <text x="2" y="20" font-family="JetBrains Mono" font-size="9" fill="#999999">100</text>
+                <text x="8" y="60" font-family="JetBrains Mono" font-size="9" fill="#999999">50</text>
+                <text x="8" y="91" font-family="JetBrains Mono" font-size="9" fill="#c62828">15</text>
+                <!-- Battery curve: start 85% -> Sakarya 22% -> charge to 80% -> Bolu 38% -->
+                <polyline points="28,26 142,78 158,32 270,66" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" />
+                <circle cx="142" cy="78" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                <circle cx="158" cy="32" r="4" fill="#2563eb" />
+                <text x="28" y="112" font-family="JetBrains Mono" font-size="9" fill="#6b6b66">İstanbul</text>
+                <text x="128" y="112" font-family="JetBrains Mono" font-size="9" fill="#2563eb">Sakarya</text>
+                <text x="244" y="112" font-family="JetBrains Mono" font-size="9" fill="#6b6b66">Bolu</text>
+              </svg>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Yolculuk süresi · 3 sa 28 dk</div>
+              <div class="time-bar">
+                <div class="tb-drive" style="width:72%"></div>
+                <div class="tb-charge" style="width:16%"></div>
+                <div class="tb-wait" style="width:12%"></div>
+              </div>
+              <div class="time-legend">
+                <span>Sürüş 2s 30d</span>
+                <span>Şarj 34d</span>
+                <span style="color:var(--amber)">Bekleme 24d</span>
+              </div>
+            </div>
+            <p class="route-summary">
+              <strong>Sakarya istasyonunda</strong> batarya %22'den %80'e şarj edilir. Yoğunluk nedeniyle sırada ortalama <strong>24 dk</strong> beklenir.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script>
+      (() => {
+        const SCENARIOS = {
+          normal: {
+            traffic: 1.0,
+            range: 360,
+            power: 150,
+            reserve: 15,
+            quake: false,
+            issuePct: 2,
+            waitMin: 3,
+            stations: '32 / 86',
+            worst: 'İstanbul',
+            tests: ['ok', 'ok', 'ok'],
+            verdict: '<strong>Neredeyse herkes</strong> yolculuğunu rahatça yapabiliyor.'
+          },
+          holiday: {
+            traffic: 3.5,
+            range: 340,
+            power: 150,
+            reserve: 15,
+            quake: false,
+            issuePct: 12,
+            waitMin: 14,
+            stations: '32 / 86',
+            worst: 'Bolu',
+            tests: ['ok', 'warn', 'warn'],
+            verdict: '<strong>Her 100 sürücüden 12\'si</strong> şarj yüzünden sorun yaşıyor. En çok zorlanan yer: <strong>Bolu</strong>.'
+          },
+          winter: {
+            traffic: 2.0,
+            range: 240,
+            power: 125,
+            reserve: 20,
+            quake: false,
+            issuePct: 18,
+            waitMin: 11,
+            stations: '32 / 86',
+            worst: 'Bilecik',
+            tests: ['warn', 'warn', 'bad'],
+            verdict: '<strong>Her 100 sürücüden 18\'i</strong> soğukta düşen menzil yüzünden zorlanıyor. Kritik nokta: <strong>Bilecik</strong>.'
+          },
+          quake: {
+            traffic: 2.5,
+            range: 340,
+            power: 150,
+            reserve: 15,
+            quake: true,
+            issuePct: 29,
+            waitMin: 26,
+            stations: '28 / 70',
+            worst: 'Kocaeli',
+            tests: ['bad', 'bad', 'bad'],
+            verdict: '<strong>Fay hattında 4 istasyon kapalı.</strong> Sürücülerin <strong>%29\'u</strong> alternatif koridorlarda takılıyor.'
+          }
+        };
+        // Marmara cities (normalized 0..1 coordinates)
+        const CITIES = [{
+            id: 'edirne',
+            name: 'Edirne',
+            x: 0.14,
+            y: 0.20,
+            chargers: 6,
+            baseLoad: 0.35
+          },
+          {
+            id: 'tekirdag',
+            name: 'Tekirdağ',
+            x: 0.24,
+            y: 0.36,
+            chargers: 8,
+            baseLoad: 0.45
+          },
+          {
+            id: 'istanbul',
+            name: 'İstanbul',
+            x: 0.44,
+            y: 0.32,
+            chargers: 16,
+            baseLoad: 0.88
+          },
+          {
+            id: 'kocaeli',
+            name: 'Kocaeli',
+            x: 0.56,
+            y: 0.38,
+            chargers: 10,
+            baseLoad: 0.78,
+            quakeOff: true
+          },
+          {
+            id: 'sakarya',
+            name: 'Sakarya',
+            x: 0.65,
+            y: 0.37,
+            chargers: 8,
+            baseLoad: 0.82,
+            quakeOff: true
+          },
+          {
+            id: 'bolu',
+            name: 'Bolu',
+            x: 0.84,
+            y: 0.40,
+            chargers: 6,
+            baseLoad: 0.94,
+            quakeOff: true
+          },
+          {
+            id: 'yalova',
+            name: 'Yalova',
+            x: 0.49,
+            y: 0.47,
+            chargers: 6,
+            baseLoad: 0.42
+          },
+          {
+            id: 'bursa',
+            name: 'Bursa',
+            x: 0.48,
+            y: 0.60,
+            chargers: 10,
+            baseLoad: 0.68
+          },
+          {
+            id: 'bilecik',
+            name: 'Bilecik',
+            x: 0.62,
+            y: 0.62,
+            chargers: 4,
+            baseLoad: 0.84
+          },
+          {
+            id: 'eskisehir',
+            name: 'Eskişehir',
+            x: 0.76,
+            y: 0.72,
+            chargers: 6,
+            baseLoad: 0.58
+          },
+          {
+            id: 'balikesir',
+            name: 'Balıkesir',
+            x: 0.34,
+            y: 0.75,
+            chargers: 6,
+            baseLoad: 0.50
+          },
+          {
+            id: 'canakkale',
+            name: 'Çanakkale',
+            x: 0.15,
+            y: 0.66,
+            chargers: 4,
+            baseLoad: 0.38
+          }
+        ];
+        const NEW_STATIONS = [{
+            id: 'new1',
+            name: 'Düzce (yeni)',
+            x: 0.74,
+            y: 0.38,
+            chargers: 8,
+            isNew: true
+          },
+          {
+            id: 'new2',
+            name: 'İznik (yeni)',
+            x: 0.56,
+            y: 0.52,
+            chargers: 6,
+            isNew: true
+          },
+          {
+            id: 'new3',
+            name: 'Susurluk (yeni)',
+            x: 0.40,
+            y: 0.68,
+            chargers: 6,
+            isNew: true
+          }
+        ];
+        const ROADS = [
+          ['edirne', 'tekirdag', 0.4],
+          ['tekirdag', 'istanbul', 0.7],
+          ['tekirdag', 'canakkale', 0.35],
+          ['istanbul', 'kocaeli', 1.0],
+          ['istanbul', 'yalova', 0.65],
+          ['kocaeli', 'sakarya', 0.95],
+          ['kocaeli', 'yalova', 0.55],
+          ['sakarya', 'bolu', 0.9],
+          ['sakarya', 'bilecik', 0.75],
+          ['yalova', 'bursa', 0.75],
+          ['bursa', 'bilecik', 0.65],
+          ['bursa', 'balikesir', 0.65],
+          ['bilecik', 'eskisehir', 0.7],
+          ['balikesir', 'canakkale', 0.45],
+          ['balikesir', 'eskisehir', 0.4]
+        ];
+        let state = {
+          scenario: 'holiday',
+          traffic: 3.5,
+          range: 340,
+          power: 150,
+          reserve: 15,
+          quake: false,
+          optimized: false,
+          selectedCity: 'bolu',
+          zoom: 1,
+          animating: !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        };
+        // DOM refs
+        const appRoot = document.getElementById('appRoot');
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        const stationListEl = document.getElementById('tab-stations');
+        const optBtn = document.getElementById('optimizeBtn');
+        const optLabel = document.getElementById('optimizeLabel');
+        const optBanner = document.getElementById('optBanner');
+        const optSummary = document.getElementById('optSummary');
+        const sliderTraffic = document.getElementById('sliderTraffic');
+        const sliderRange = document.getElementById('sliderRange');
+        const sliderPower = document.getElementById('sliderPower');
+        const sliderReserve = document.getElementById('sliderReserve');
+        const quakeSwitch = document.getElementById('quakeSwitch');
+        // Particles for moving EVs
+        const particles = [];
+        for (let i = 0; i < 42; i++) {
+          const r = ROADS[i % ROADS.length];
+          particles.push({
+            roadIdx: i % ROADS.length,
+            t: Math.random(),
+            dir: Math.random() > 0.5 ? 1 : -1,
+            speed: 0.0018 + Math.random() * 0.0022
+          });
+        }
+        function getCityMetrics(city) {
+          if (state.quake && city.quakeOff) {
+            return {
+              status: 'off',
+              label: 'KAPALI',
+              wait: 0,
+              occ: 0
+            };
+          }
+          const factor = (state.traffic / 3.5) * (340 / state.range) * (150 / state.power);
+          let occ = Math.min(99, Math.round(city.baseLoad * 100 * factor * (state.optimized ? 0.62 : 1)));
+          let wait = Math.max(0, Math.round((occ - 55) * 0.55));
+          if (occ < 65) return {
+            status: 'ok',
+            label: 'RAHAT',
+            wait: Math.max(1, wait),
+            occ
+          };
+          if (occ < 85) return {
+            status: 'busy',
+            label: 'KALABALIK',
+            wait: Math.max(6, wait),
+            occ
+          };
+          return {
+            status: 'bad',
+            label: 'SORUNLU',
+            wait: Math.max(14, wait),
+            occ
+          };
+        }
+        function updateUI() {
+          const sc = SCENARIOS[state.scenario];
+          const mult = (state.traffic / sc.traffic) * (sc.range / state.range) * (sc.power / state.power);
+          let issuePct = Math.min(48, Math.max(1, Math.round(sc.issuePct * mult)));
+          const baseIssue = issuePct;
+          if (state.optimized) issuePct = Math.max(1, Math.round(issuePct * 0.22));
+          const waitMin = Math.max(1, Math.round(sc.waitMin * mult * (state.optimized ? 0.35 : 1)));
+          // Gauge
+          document.getElementById('kpiIssuePct').textContent = '%' + issuePct;
+          const arc = document.getElementById('gaugeArc');
+          const circumference = 132;
+          arc.style.strokeDashoffset = circumference - (circumference * Math.min(100, issuePct * 2.2) / 100);
+          arc.style.stroke = issuePct < 5 ? '#2e7d32' : issuePct < 15 ? '#d97706' : '#dc2626';
+          // Verdict
+          const verdictEl = document.getElementById('verdictText');
+          if (state.optimized) {
+            verdictEl.innerHTML = `<strong>Ağ iyileştirildi.</strong> Sorun yaşayan sürücü oranı %${baseIssue}'den <strong>%${issuePct}'e</strong> düştü. <span class="diff-chip">−%${baseIssue - issuePct}</span>`;
+            optSummary.innerHTML = `Önce %${baseIssue} → <strong>Sonra %${issuePct}</strong> (+3 istasyon)`;
+            optBanner.classList.add('visible');
+          } else {
+            verdictEl.innerHTML = sc.verdict;
+            optBanner.classList.remove('visible');
+          }
+          // 3 Tests
+          const [t1, t2, t3] = state.optimized ? ['ok', 'ok', 'ok'] : sc.tests;
+          document.getElementById('dotReach').className = 'status-dot dot-' + t1;
+          document.getElementById('dotQueue').className = 'status-dot dot-' + t2;
+          document.getElementById('dotBackup').className = 'status-dot dot-' + t3;
+          // Figures
+          document.getElementById('kpiWait').textContent = waitMin + ' dk';
+          document.getElementById('kpiStations').textContent = state.optimized ? '35 / 106' : sc.stations;
+          document.getElementById('kpiRange').textContent = state.range + ' km';
+          // Controls labels
+          document.getElementById('valTraffic').textContent = state.traffic.toFixed(1).replace('.', ',') + '×';
+          document.getElementById('valRange').textContent = state.range + ' km';
+          document.getElementById('valPower').textContent = state.power + ' kW';
+          document.getElementById('valReserve').textContent = '%' + state.reserve;
+          quakeSwitch.classList.toggle('on', state.quake);
+          quakeSwitch.setAttribute('aria-checked', String(state.quake));
+          renderStationList();
+        }
+        function renderStationList() {
+          const items = CITIES.map(c => ({
+            ...c,
+            m: getCityMetrics(c)
+          }));
+          if (state.optimized) {
+            NEW_STATIONS.forEach(ns => items.push({
+              ...ns,
+              m: {
+                status: 'ok',
+                label: 'RAHAT',
+                wait: 2,
+                occ: 44
+              }
+            }));
+          }
+          // Sort: off first, then highest wait
+          items.sort((a, b) => {
+            if (a.m.status === 'off' && b.m.status !== 'off') return -1;
+            if (b.m.status === 'off' && a.m.status !== 'off') return 1;
+            return b.m.wait - a.m.wait;
+          });
+          stationListEl.innerHTML = items.slice(0, 8).map(c => `
+      <div class="station-row ${state.selectedCity === c.id ? 'selected' : ''}" data-city="${c.id}">
+        <div class="st-ring ${c.m.status}">${c.m.status === 'off' ? '×' : c.chargers}</div>
+        <div class="st-info">
+          <div class="st-name">${c.name} ${c.isNew ? '<span class="tag-new">yeni</span>' : ''}</div>
+          <div class="st-meta">${c.m.status === 'off' ? 'Hizmet dışı' : `Doluluk %${c.m.occ} · ${c.m.wait} dk`}</div>
+        </div>
+        <span class="st-status st-${c.m.status}">${c.m.label}</span>
+      </div>
+    `).join('');
+          stationListEl.querySelectorAll('.station-row').forEach(row => {
+            row.addEventListener('click', () => {
+              state.selectedCity = row.dataset.city;
+              renderStationList();
+            });
+          });
+        }
+        // Canvas Map Drawing
+        let W = 0,
+          H = 0,
+          dpr = 1;
+        function resizeCanvas() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = rect.width;
+          H = rect.height;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function toXY(nx, ny) {
+          const padX = 56,
+            padY = 48;
+          const cx = W / 2,
+            cy = H / 2;
+          const x = padX + nx * (W - padX * 2);
+          const y = padY + ny * (H - padY * 2);
+          return [cx + (x - cx) * state.zoom, cy + (y - cy) * state.zoom];
+        }
+        const cityMap = Object.fromEntries(CITIES.map(c => [c.id, c]));
+        function drawMap(time) {
+          ctx.clearRect(0, 0, W, H);
+          // Subtle Marmara Sea water shape
+          ctx.save();
+          ctx.fillStyle = '#e7edf3';
+          ctx.beginPath();
+          const [sx1, sy1] = toXY(0.22, 0.45);
+          const [sx2, sy2] = toXY(0.45, 0.42);
+          const [sx3, sy3] = toXY(0.52, 0.48);
+          const [sx4, sy4] = toXY(0.43, 0.56);
+          const [sx5, sy5] = toXY(0.20, 0.56);
+          ctx.moveTo(sx1, sy1);
+          ctx.quadraticCurveTo(sx2, sy2 - 12, sx3, sy3);
+          ctx.quadraticCurveTo(sx4, sy4 + 10, sx5, sy5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          // Subtle province grid lines
+          ctx.strokeStyle = '#e5e5e1';
+          ctx.lineWidth = 1;
+          for (let i = 1; i < 6; i++) {
+            const x = (W / 6) * i;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, H);
+            ctx.stroke();
+          }
+          for (let j = 1; j < 4; j++) {
+            const y = (H / 4) * j;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+          }
+          // North Anatolian Fault line when quake is active
+          if (state.quake) {
+            ctx.save();
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([7, 5]);
+            ctx.beginPath();
+            const [fx1, fy1] = toXY(0.18, 0.48);
+            const [fx2, fy2] = toXY(0.54, 0.42);
+            const [fx3, fy3] = toXY(0.89, 0.39);
+            ctx.moveTo(fx1, fy1);
+            ctx.quadraticCurveTo(fx2, fy2, fx3, fy3);
+            ctx.stroke();
+            ctx.fillStyle = '#c62828';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText('KUZEY ANADOLU FAYI', fx2 - 40, fy2 - 10);
+            ctx.restore();
+          }
+          // Roads
+          ROADS.forEach(([aId, bId, weight]) => {
+            const a = cityMap[aId],
+              b = cityMap[bId];
+            const [x1, y1] = toXY(a.x, a.y);
+            const [x2, y2] = toXY(b.x, b.y);
+            const w = 2 + weight * (1.8 + state.traffic * 0.8);
+            // Outer road border
+            ctx.strokeStyle = '#d4d4ce';
+            ctx.lineWidth = w + 2.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            // Inner white road
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = w;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          });
+          // Selected route highlight (İstanbul -> Kocaeli -> Sakarya -> Bolu)
+          const routeIds = ['istanbul', 'kocaeli', 'sakarya', 'bolu'];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.32)';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          routeIds.forEach((id, idx) => {
+            const [x, y] = toXY(cityMap[id].x, cityMap[id].y);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+          // Animated EV particles
+          particles.forEach(p => {
+            if (state.animating) {
+              p.t += p.speed * p.dir * (0.7 + state.traffic * 0.25);
+              if (p.t > 1) {
+                p.t = 1;
+                p.dir = -1;
+              }
+              if (p.t < 0) {
+                p.t = 0;
+                p.dir = 1;
+              }
+            }
+            const [aId, bId] = ROADS[p.roadIdx];
+            const a = cityMap[aId],
+              b = cityMap[bId];
+            const [x1, y1] = toXY(a.x, a.y);
+            const [x2, y2] = toXY(b.x, b.y);
+            const px = x1 + (x2 - x1) * p.t;
+            const py = y1 + (y2 - y1) * p.t;
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Cities / Stations
+          const pulse = (Math.sin(time * 0.004) + 1) * 0.5;
+          CITIES.forEach(c => {
+            const [x, y] = toXY(c.x, c.y);
+            const m = getCityMetrics(c);
+            const isSelected = state.selectedCity === c.id;
+            // Pulse ring for busy/bad
+            if ((m.status === 'bad' || m.status === 'busy') && state.animating) {
+              ctx.strokeStyle = m.status === 'bad' ? `rgba(220,38,38,${0.35 * (1 - pulse)})` : `rgba(217,119,6,${0.3 * (1 - pulse)})`;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(x, y, 13 + pulse * 10, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            // Station disc
+            ctx.fillStyle = m.status === 'ok' ? '#e6f3e8' : m.status === 'busy' ? '#fff3e0' : m.status === 'bad' ? '#fde8e8' : '#f3f4f6';
+            ctx.strokeStyle = m.status === 'ok' ? '#2e7d32' : m.status === 'busy' ? '#d97706' : m.status === 'bad' ? '#dc2626' : '#9ca3af';
+            ctx.lineWidth = isSelected ? 3.5 : 2.2;
+            ctx.beginPath();
+            ctx.arc(x, y, isSelected ? 12 : 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // City label
+            ctx.fillStyle = '#1d1d1b';
+            ctx.font = `${isSelected ? '700' : '500'} 12px "Inter", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(c.name, x, y - 16);
+          });
+          // New optimized stations
+          if (state.optimized) {
+            NEW_STATIONS.forEach(ns => {
+              const [x, y] = toXY(ns.x, ns.y);
+              ctx.fillStyle = '#2563eb';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(x, y, 9, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              // "yeni" pill
+              ctx.fillStyle = '#e8f0fb';
+              ctx.strokeStyle = '#2563eb';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(x - 19, y + 12, 38, 16, 8);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#2563eb';
+              ctx.font = '600 9px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('YENİ', x, y + 23);
+            });
+          }
+        }
+        let rafId = null;
+        function loop(t) {
+          drawMap(t);
+          rafId = requestAnimationFrame(loop);
+        }
+        // Event Listeners
+        document.querySelectorAll('.scenario-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const key = btn.dataset.scenario;
+            const sc = SCENARIOS[key];
+            state.scenario = key;
+            state.traffic = sc.traffic;
+            state.range = sc.range;
+            state.power = sc.power;
+            state.reserve = sc.reserve;
+            state.quake = sc.quake;
+            state.optimized = false;
+            sliderTraffic.value = sc.traffic;
+            sliderRange.value = sc.range;
+            sliderPower.value = sc.power;
+            sliderReserve.value = sc.reserve;
+            updateUI();
+          });
+        });
+        // Sliders
+        sliderTraffic.addEventListener('input', e => {
+          state.traffic = parseFloat(e.target.value);
+          updateUI();
+        });
+        sliderRange.addEventListener('input', e => {
+          state.range = parseInt(e.target.value, 10);
+          updateUI();
+        });
+        sliderPower.addEventListener('input', e => {
+          state.power = parseInt(e.target.value, 10);
+          updateUI();
+        });
+        sliderReserve.addEventListener('input', e => {
+          state.reserve = parseInt(e.target.value, 10);
+          updateUI();
+        });
+        quakeSwitch.addEventListener('click', () => {
+          state.quake = !state.quake;
+          updateUI();
+        });
+        document.getElementById('resetParamsBtn').addEventListener('click', () => {
+          const sc = SCENARIOS[state.scenario];
+          state.traffic = sc.traffic;
+          state.range = sc.range;
+          state.power = sc.power;
+          state.reserve = sc.reserve;
+          state.quake = sc.quake;
+          sliderTraffic.value = sc.traffic;
+          sliderRange.value = sc.range;
+          sliderPower.value = sc.power;
+          sliderReserve.value = sc.reserve;
+          updateUI();
+        });
+        // Optimize button
+        optBtn.addEventListener('click', () => {
+          if (state.optimized) {
+            state.optimized = false;
+            optLabel.textContent = 'Ağı iyileştir';
+            updateUI();
+            return;
+          }
+          optBtn.classList.add('running');
+          optLabel.textContent = 'Aranıyor…';
+          setTimeout(() => {
+            optBtn.classList.remove('running');
+            state.optimized = true;
+            optLabel.textContent = 'İyileştirildi';
+            updateUI();
+          }, 450);
+        });
+        document.getElementById('revertOptBtn').addEventListener('click', () => {
+          state.optimized = false;
+          optLabel.textContent = 'Ağı iyileştir';
+          updateUI();
+        });
+        // Mode switch (Basit / Ayrıntılı)
+        document.querySelectorAll('.mode-seg').forEach(seg => {
+          seg.addEventListener('click', () => {
+            document.querySelectorAll('.mode-seg').forEach(s => s.classList.remove('active'));
+            seg.classList.add('active');
+            appRoot.classList.toggle('simple-mode', seg.dataset.mode === 'simple');
+            setTimeout(resizeCanvas, 20);
+          });
+        });
+        // Right panel tabs
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(t => {
+              t.classList.remove('active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+          });
+        });
+        // Zoom & Motion toggle
+        document.getElementById('zoomIn').addEventListener('click', () => {
+          state.zoom = Math.min(1.4, state.zoom + 0.12);
+        });
+        document.getElementById('zoomOut').addEventListener('click', () => {
+          state.zoom = Math.max(0.8, state.zoom - 0.12);
+        });
+        document.getElementById('motionToggle').addEventListener('click', () => {
+          state.animating = !state.animating;
+        });
+        // Canvas click to select station
+        canvas.addEventListener('click', e => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          for (const c of CITIES) {
+            const [cx, cy] = toXY(c.x, c.y);
+            if (Math.hypot(mx - cx, my - cy) < 18) {
+              state.selectedCity = c.id;
+              renderStationList();
+              break;
+            }
+          }
+        });
+        // Init
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvas.parentElement);
+        resizeCanvas();
+        updateUI();
+        rafId = requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
+Squeezing 3 designs
+Stop

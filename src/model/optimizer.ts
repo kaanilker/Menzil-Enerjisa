@@ -30,6 +30,9 @@ export interface OptResult {
   steps: OptStep[];
   history: number[]; // J(t): azalmayan değil, azalan dizi
   cancelled: boolean;
+  /** Tam (40 turluk) değerlendirmede J: başlangıç ve sonuç. Hızlı değerlendirmeyle seçilen çözüm
+   *  tam değerlendirmede kötüleşirse sonuç başlangıca geri alınır (`reverted`). */
+  fullJ?: { before: number; after: number; reverted: boolean };
 }
 
 const M = 1e5; // uygun olmayan akış (EV/sa) başına ceza
@@ -85,10 +88,10 @@ function pickCandidates(ev: EvalResult, stations: StationSpec[]): number[] {
  * Açgözlü yerleşim + boyutlandırma. Tüm J değerleri aynı (hızlı mod) deterministik değerlendiriciyle
  * ölçülür; bir adım yalnızca J'yi azaltıyorsa kabul edilir ⇒ J dizisi monoton azalan (assert).
  */
-export async function optimize(
+async function optimizeGreedy(
   params: Params, start: StationSpec[], hooks: OptHooks = {},
 ): Promise<OptResult> {
-  const fastOpts: EvalOptions = { fast: true, n1: false, ...hooks.evalOpts };
+  const fastOpts: EvalOptions = { fast: true, n1: false, maxIter: 20, ...hooks.evalOpts };
   const full = (st: StationSpec[]) => evaluate(params, st, { ...hooks.evalOpts });
   const J = (st: StationSpec[], extra: EvalOptions = {}) => {
     const ev = evaluate(params, st, { ...fastOpts, ...extra });
@@ -155,6 +158,29 @@ export async function optimize(
     sizeLoop();
   }
   return { stations, steps, history: hist, cancelled: false };
+}
+
+/**
+ * Dış arayüz: açgözlü arama hızlı (20 turluk) değerlendiriciyle yapılır; sonuç tam (40 turluk)
+ * değerlendirmede doğrulanır. Tam J başlangıçtan kötüyse sonuç geri alınır — kullanıcıya hiçbir
+ * zaman "önce → sonra" kötüleşmiş bir öneri sunulmaz.
+ */
+export async function optimize(
+  params: Params, start: StationSpec[], hooks: OptHooks = {},
+): Promise<OptResult> {
+  const res = await optimizeGreedy(params, start, hooks);
+  if (res.cancelled) return res;
+  const fullOpts = { ...hooks.evalOpts };
+  const before = objective(evaluate(params, start, fullOpts), params);
+  const after = objective(evaluate(params, res.stations, fullOpts), params);
+  const reverted = after > before + 1e-6;
+  return {
+    ...res,
+    stations: reverted ? start.map((s) => ({ ...s })) : res.stations,
+    steps: reverted ? [] : res.steps,
+    history: reverted ? [before] : res.history,
+    fullJ: { before, after: reverted ? before : after, reverted },
+  };
 }
 
 function assertMonotone(prev: number, next: number) {

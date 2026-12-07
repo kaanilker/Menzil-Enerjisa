@@ -23,7 +23,7 @@ export interface Params {
   budgetK: number;
   deviceCost: DeviceCostLevel;
   deltaKm: number;
-  stepPct: 5 | 10;
+  stepPct: 1 | 2 | 5 | 10;
   failureRate: number; // %
   seed: number;
   quakeOn: boolean;

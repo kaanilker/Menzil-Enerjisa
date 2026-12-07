@@ -108,7 +108,7 @@ function EquilibriumTab() {
     <div className="chart-full">
       <div className="chart-t">
         Sürücüler kalabalık istasyonlardan kaçıp başka yollara yöneliyor; bu hesap her turda tekrarlanır. Grafik, bekleme sürelerinin her turda ne kadar değiştiğini (dk) gösterir; 0’a inmesi “denge bulundu” demektir. ·{' '}
-        <b className={res.converged ? 'okc' : 'warnc'}>{res.converged ? `denge bulundu (${res.iterations} tur)` : `${res.iterations} turda tam denge bulunamadı; sonuç yaklaşıktır`}</b>
+        <b className={res.converged ? 'okc' : 'warnc'}>{res.converged ? `denge bulundu (${res.iterations} tur, rota maliyet açığı %${(res.gap * 100).toFixed(2)})` : res.saturated ? `ağ doygun: talep bazı istasyonların kapasitesini aşıyor; bu durumda denge tanımsızdır, bekleme sonsuza gider` : `${res.iterations} turda tam denge bulunamadı (rota maliyet açığı %${(res.gap * 100).toFixed(1)}); sonuç yaklaşıktır`}</b>
       </div>
       <ResponsiveContainer width="100%" height="85%">
         <LineChart data={data} margin={{ left: -10, right: 16, top: 6 }}>

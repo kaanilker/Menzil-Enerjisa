@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DEFAULT_PARAMS, PRESETS } from '../data/presets';
+import { DEFAULT_DEVICES, DEFAULT_PARAMS, PRESETS } from '../data/presets';
 import { defaultStations, type EvalResult } from '../model/engine';
 import type { OptStep } from '../model/optimizer';
 import type { Params, StationSpec } from '../model/types';
@@ -102,7 +102,7 @@ export const useStore = create<State>((set, get) => ({
 
   setStationDevices: (id, d) => set((s) => ({ stations: s.stations.map((x) => (x.id === id ? { ...x, devices: Math.max(1, Math.min(40, d)) } : x)), computeToken: s.computeToken + 1 })),
   toggleStation: (id) => set((s) => ({ stations: s.stations.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)), computeToken: s.computeToken + 1 })),
-  addStation: (id) => set((s) => (s.stations.some((x) => x.id === id) ? s : { stations: [...s.stations, { id, devices: 4, enabled: true }], computeToken: s.computeToken + 1, selStation: id })),
+  addStation: (id) => set((s) => (s.stations.some((x) => x.id === id) ? s : { stations: [...s.stations, { id, devices: DEFAULT_DEVICES, enabled: true }], computeToken: s.computeToken + 1, selStation: id })),
   removeStation: (id) => set((s) => ({ stations: s.stations.filter((x) => x.id !== id), selStation: null, computeToken: s.computeToken + 1 })),
   resetStations: () => set((s) => ({ stations: defaultStations(), computeToken: s.computeToken + 1, opt: emptyOpt() })),
 
@@ -126,7 +126,12 @@ export const useStore = create<State>((set, get) => ({
       optProgress: (progress, msg) => set((s) => ({ opt: { ...s.opt, progress, msg } })),
       optDone: (d) => set((s) => ({
         stations: d.stations, result: d.result,
-        opt: { ...s.opt, running: false, jobId: null, progress: 1, msg: d.cancelled ? 'İptal edildi' : 'Tamamlandı', history: d.history, compare: s.opt.steps.some((x) => x.kind === 'add'), justAdded: null },
+        opt: {
+          ...s.opt, running: false, jobId: null, progress: 1,
+          msg: d.cancelled ? 'İptal edildi' : d.reverted ? 'Tam hesapta iyileşme doğrulanamadı; mevcut ağ korundu' : 'Tamamlandı',
+          history: d.reverted ? [] : d.history, steps: d.reverted ? [] : s.opt.steps,
+          compare: !d.reverted && s.opt.steps.some((x) => x.kind === 'add'), justAdded: null,
+        },
       })),
       error: (m) => set((s) => ({ opt: { ...s.opt, running: false, jobId: null, error: m } })),
     });

@@ -63,8 +63,9 @@ export function SimplePage() {
   if (res) {
     const k = res.kpi;
     const hard = k.critical != null ? res.stations.find((s) => s.idx === k.critical!.id)?.name.replace(' (Hatay)', '') : null;
-    if (k.mki < 0.02 && k.g1ok) answer = 'Neredeyse herkes yolculuğunu rahatça yapabiliyor.';
+    if (k.mki < 0.02 && k.g1ok && k.g2ok) answer = 'Neredeyse herkes yolculuğunu rahatça yapabiliyor.';
     else if (!k.g1ok) answer = 'Bazı şehirlere şarj edilerek gidilemiyor.';
+    else if (k.overloadedStations > 0) answer = `${k.overloadedStations} istasyonda talep kapasiteyi aşıyor; sıralar uzayıp gidiyor. Her 100 sürücüden yaklaşık ${pct(k.mki)}’i şarj yüzünden yolda sorun yaşıyor.` + (hard ? ` En çok zorlanan yer: ${hard}.` : '');
     else answer = `Her 100 sürücüden yaklaşık ${pct(k.mki)}’i şarj yüzünden yolda sorun yaşıyor.` + (hard ? ` En çok zorlanan yer: ${hard}.` : '');
   }
   const added = opt.steps.filter((s) => s.kind === 'add').length;
@@ -82,6 +83,11 @@ export function SimplePage() {
   return (
     <main className="page">
       {page === 'home' && <>
+      <section className="ws-intro" aria-label="MENZİL ne işe yarar">
+        <h1>Şarj ağınız en kalabalık günde yeter mi?</h1>
+        <p>MENZİL, Marmara koridorundaki elektrikli araç şarj ağının Bayram, soğuk kış ya da 2030 gibi yoğun günlerde yetip yetmediğini gösterir ve yeni istasyonun nereye kurulması gerektiğini önerir.</p>
+        <p className="ws-for"><b>Kimin için:</b> şarj ağı işletmecileri (nereye kaç istasyon), yol ve bölge planlayıcıları (yoğun dönem hazırlığı) ve filo işletmeleri (şarj ağı güzergâhlarına yeter mi). Bireysel sürücü rota uygulaması değildir.</p>
+      </section>
       <div className="ws">
         <div className="ws-toolbar">
           <div className="ws-chips" role="group" aria-label="Senaryo seçimi">
@@ -96,7 +102,7 @@ export function SimplePage() {
               {res && (
                 <div className="ws-nums">
                   <div className="ws-stat"><span className={`ws-val ${res.kpi.mki >= 0.1 ? 'warn' : 'ok'}`}><CountUp value={res.kpi.mki * 100} fmt={(v) => '%' + v.toFixed(v < 10 ? 1 : 0).replace('.', ',')} /></span><span className="ws-cap">sorun yaşayan sürücü</span></div>
-                  <div className="ws-stat"><span className={`ws-val ${res.kpi.meanWait >= 12 ? 'warn' : ''}`}><CountUp value={res.kpi.meanWait} fmt={(v) => fmtMin(v)} /></span><span className="ws-cap">ortalama sıra bekleme</span></div>
+                  <div className="ws-stat"><span className={`ws-val ${res.kpi.meanWait >= 12 ? 'warn' : ''}`}><CountUp value={res.kpi.meanWait} fmt={(v) => fmtMin(v)} /></span><span className="ws-cap">{res.kpi.overloadedStations > 0 ? `ortalama sıra bekleme · ${res.kpi.overloadedStations} istasyon kapasitesini aşıyor (sonsuz sıra, ortalamaya dahil değil)` : 'ortalama sıra bekleme'}</span></div>
                   <div className="ws-stat"><span className="ws-val">{open.length} / {devs}</span><span className="ws-cap">açık istasyon / cihaz</span></div>
                 </div>
               )}
@@ -188,14 +194,14 @@ export function SimplePage() {
         <h2>Üç adımda öneri.</h2>
         <div className="feats">
           <div className="feat"><span className="num">1</span><h3>Yol ağı ve talep</h3><p>{res ? res.net.nodes.filter((n) => n.pop > 0).length : 11} şehirdeki istasyonlar ve aralarındaki ana yollar tanımlı. Şehirler arasında her gün binlerce elektrikli araç yola çıkıyor.</p></div>
-          <div className="feat"><span className="num">2</span><h3>Sıralar ve denge</h3><p>Herkes aynı istasyonu seçince sıra uzar. Sürücüler boş olanı seçince denge kurulur; sonucu bu denge belirler.</p></div>
+          <div className="feat"><span className="num">2</span><h3>Sıralar ve denge</h3><p>Herkes aynı istasyonu seçince sıra uzar. Sürücüler boş olanı seçince denge kurulur; sonucu bu denge belirler. Talep kapasiteyi aşıyorsa denge kurulamaz ve ağ “doygun” sayılır.</p></div>
           <div className="feat"><span className="num">3</span><h3>En iyi yer önerisi</h3><p>Ağa tek tek istasyon denenir, sorunu en çok azaltan yer tutulur. “İstasyon ekle” bunu yapar.</p></div>
         </div>
       </Sec>
 
       <Sec id="dayanak" cls="band">
         <h2>Model neye dayanıyor?</h2>
-        <p className="lead2">Kuyruk hesabı (Erlang), sürücülerin boş istasyonu seçtiği denge ve “bir istasyon kapanırsa” testi. “Sorun yaşayan sürücü”, şehre varamayan ya da bekleme sınırını aşan bir istasyondan geçen sürücülerin payıdır. Bu demodaki talep ve ağ verisi örnek amaçlıdır; gerçek veriyle ayarlama sıradaki adımdır.</p>
+        <p className="lead2">Kuyruk hesabı (Erlang), sürücülerin boş istasyonu seçtiği denge ve “bir istasyon kapanırsa” testi. “Sorun yaşayan sürücü”, şehre varamayan sürücülerle, bekleme sınırını aşan istasyonlarda sınırdan uzun beklemesi beklenen sürücülerin toplam içindeki payıdır (olasılık ağırlıklı). Bir istasyonda talep kapasiteyi aşarsa orada sıra sınırsız uzar; bu durum ortalamaya katılmaz, ayrıca uyarı olarak gösterilir. Bu demodaki talep ve ağ verisi örnek amaçlıdır; gerçek veriyle ayarlama sıradaki adımdır.</p>
       </Sec>
 
       </>}
@@ -203,16 +209,16 @@ export function SimplePage() {
       <section className="hero wrap page-head"><h1>Proje ve yol haritası</h1></section>
       <Sec id="teori" cls="band theory">
         <h2>Kuramsal altyapı</h2>
-        <p className="lead2">MENZİL altı bileşenden oluşur. Her biri ayrı doğrulanır ve sonuç, adımların birleşiminden çıkar.</p>
+        <p className="lead2">MENZİL altı bileşenden oluşur. Her biri ayrı testlerle sınanır (npm test) ve sonuç, adımların birleşiminden çıkar.</p>
         <Theory />
       </Sec>
 
       <Sec id="kimin" cls="who">
         <h2>Kimin işine yarar?</h2>
         <div className="feats">
-          <div className="feat"><h3>Şarj ağı işletmecisi</h3><p>Bütçeyle kaç istasyon ve hangi şehirde kurulacağına karar verirken.</p></div>
+          <div className="feat"><h3>Şarj ağı işletmecisi</h3><p>Kaç yeni istasyon ve hangi noktada kurulacağına karar verirken.</p></div>
           <div className="feat"><h3>Yol ve bölge planlayıcısı</h3><p>Bayram ve kış gibi yoğun dönemlere hazırlanırken.</p></div>
-          <div className="feat"><h3>Filo işletmesi</h3><p>Araçlarının hangi güzergâhta nerede şarj edeceğini planlarken.</p></div>
+          <div className="feat"><h3>Filo işletmesi</h3><p>Mevcut şarj ağının kendi güzergâhlarına ve yoğun günlere yetip yetmediğini görürken.</p></div>
         </div>
         <p className="note">İş modeli hipotezi: koridor başına analiz raporu veya yıllık lisans (doğrulanmadı).</p>
       </Sec>

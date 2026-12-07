@@ -93,7 +93,8 @@ export class EnergyGraph {
           const j = i - e.steps;
           if (j >= rI) relax(this.drive(e.to, j), e.timeMin);
         }
-        if (this.isStation[v] && i < L) relax(this.charge(v, i), W[v] || 0);
+        // Başlangıç şehrinde şarj modellenmez (sürücü dolu/yüksek şarjla yola çıkar); yalnızca yolda durulur.
+        if (this.isStation[v] && v !== o && i < L) relax(this.charge(v, i), W[v] || 0);
       } else {
         const x = u - n * w1;
         const v = (x / w1) | 0;
@@ -197,7 +198,23 @@ export function effectivePower(levelPct: number, powerKW: number): number {
   return powerKW * (1 - 0.7 * ((levelPct - 80) / 20));
 }
 
-/** ℓ seviyesinden bir adım (s%) şarj süresi, dakika. */
+/**
+ * [from, to] batarya aralığını (%) şarj etmenin TAM süresi, dakika:
+ *   t = 60·(B/100) ∫ dℓ / P(ℓ).  P(ℓ)=P (ℓ<80), P(ℓ)=P·(1−k(ℓ−80)), k=0.035 (ℓ≥80).
+ * İkinci parçanın kapalı çözümü: ∫ dℓ/(1−k(ℓ−80)) = −ln(1−k(ℓ−80))/k.
+ * (Adım başındaki gücü sabit varsaymak %80 üstünde süreyi eksik hesaplıyordu.)
+ */
+export function chargeMinutesBetween(fromPct: number, toPct: number, p: EnergyParams): number {
+  if (toPct <= fromPct) return 0;
+  const k = 0.7 / 20;
+  const lo = Math.min(toPct, 80);
+  let integral = Math.max(0, lo - fromPct); // ℓ<80 bölümü: dℓ / 1
+  const a = Math.max(fromPct, 80);
+  if (toPct > a) integral += (Math.log(1 - k * (a - 80)) - Math.log(1 - k * (toPct - 80))) / k;
+  return ((p.batteryKWh / 100) * integral / p.powerKW) * 60;
+}
+
+/** ℓ seviyesinden bir adım (s%) şarj süresi, dakika (adım içindeki güç düşüşü dahil, tam integral). */
 export function chargeStepMinutes(levelPct: number, p: EnergyParams): number {
-  return (((p.stepPct / 100) * p.batteryKWh) / effectivePower(levelPct, p.powerKW)) * 60;
+  return chargeMinutesBetween(levelPct, levelPct + p.stepPct, p);
 }

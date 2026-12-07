@@ -1,3 +1,4 @@
+import { DEFAULT_DEVICES } from '../data/presets';
 import type { EnergyGraph } from './energyGraph';
 import { OVERLOAD_PENALTY_MIN, queueStats } from './erlang';
 import type { OD, Route } from './types';
@@ -24,7 +25,8 @@ export interface EqOptions {
   tMin: number;
   eps: number; // 0–1
   maxIter?: number;
-  tolMin?: number;
+  /** Bağıl Wardrop açığı eşiği (varsayılan 0.01 = %1). */
+  gapTol?: number;
 }
 
 export interface EqResult {
@@ -36,7 +38,12 @@ export interface EqResult {
   totalFlow: number;
   convergence: number[];
   iterations: number;
+  /** Gerçek denge: bağıl Wardrop açığı < gapTol VE ağ doygun değil. */
   converged: boolean;
+  /** Yüklü en az bir istasyonda ρ ≥ 1 (talep kapasiteyi aşıyor); bu durumda "denge" anlamsızdır. */
+  saturated: boolean;
+  /** Son turdaki bağıl Wardrop açığı: Σ akış·(ortalama maliyet − en kısa maliyet) / Σ akış·en kısa maliyet. */
+  gap: number;
 }
 
 interface Load { lambda: number; svcH: number }
@@ -94,12 +101,12 @@ export function routingWait(c: number, lambda: number, mu: number): number {
  */
 export function solveEquilibrium(graph: EnergyGraph, ods: OD[], opt: EqOptions): EqResult {
   const maxIter = opt.maxIter ?? 40;
-  const tol = opt.tolMin ?? 0.5;
+  const gapTol = opt.gapTol ?? 0.01;
   const n = graph.n;
   const W = new Float64Array(n);
   const stationC: number[] = [];
   for (let v = 0; v < n; v++) if (graph.isStation[v]) stationC.push(v);
-  const devOf = (v: number) => Math.max(1, opt.devices.get(graph.fine[v]) ?? 4);
+  const devOf = (v: number) => Math.max(1, opt.devices.get(graph.fine[v]) ?? DEFAULT_DEVICES);
 
   const byOrigin = new Map<number, number[]>();
   ods.forEach((od, i) => {
@@ -113,10 +120,13 @@ export function solveEquilibrium(graph: EnergyGraph, ods: OD[], opt: EqOptions):
   const infeasible = new Set<number>();
   const convergence: number[] = [];
   let converged = false;
+  let saturated = false;
+  let gap = Infinity;
   let iters = 0;
 
   for (let k = 1; k <= maxIter; k++) {
     iters = k;
+    let gapNum = 0, gapDen = 0;
     const thisRoutes: Route[] = [];
     for (const [o, list] of byOrigin) {
       const sol = graph.solve(o, W);
@@ -124,6 +134,16 @@ export function solveEquilibrium(graph: EnergyGraph, ods: OD[], opt: EqOptions):
         const od = ods[oi];
         const arr = graph.bestArrival(sol, od.d);
         if (!arr) { infeasible.add(oi); continue; }
+        if (k > 1) {
+          // Wardrop açığı: önceki turun ortalama akışının W altındaki maliyeti − şimdiki en kısa maliyet.
+          let avg = 0, fsum = 0;
+          for (const e of agg[oi].values()) {
+            let c = e.driveMin + e.chargeMin;
+            for (const st of e.stops) c += W[graph.cidx.get(st.station)!] || 0;
+            avg += e.flow * c; fsum += e.flow;
+          }
+          if (fsum > 0) { gapNum += od.flow * Math.max(0, avg / fsum - arr.time); gapDen += od.flow * arr.time; }
+        }
         const r = graph.extractRoute(sol, arr.state, oi, od.flow);
         thisRoutes.push(r);
         const key = routeKey(r);
@@ -146,7 +166,15 @@ export function solveEquilibrium(graph: EnergyGraph, ods: OD[], opt: EqOptions):
       W[v] = W[v] + (wNew - W[v]) / k; // (c) MSA
     }
     convergence.push(maxDiff);
-    if (maxDiff < tol) { converged = true; break; }
+    // Doygunluk: yüklü herhangi bir istasyonda ρ ≥ 1 ise kuyruk kararlı değildir; W tavanda (600)
+    // kilitlenir ya da turdan tura salınır. Bu bir denge değil, kapasite aşımıdır.
+    saturated = stationC.some((v) => {
+      const ld = loads.get(graph.fine[v]);
+      return !!ld && ld.lambda > 1e-9 && ld.svcH > 0 && ld.lambda / (devOf(v) * (ld.lambda / ld.svcH)) >= 1;
+    });
+    if (k > 1 && gapDen > 0) gap = gapNum / gapDen;
+    if (k > 1 && gapDen === 0) gap = 0;
+    if (!saturated && gap < gapTol) { converged = true; break; }
   }
 
   // Rapor: ortalama akışlardan
@@ -171,7 +199,7 @@ export function solveEquilibrium(graph: EnergyGraph, ods: OD[], opt: EqOptions):
     routes, stats, infeasible: inf,
     infeasibleFlow: inf.reduce((s, i) => s + ods[i].flow, 0),
     totalFlow: ods.reduce((s, o) => s + o.flow, 0),
-    convergence, iterations: iters, converged,
+    convergence, iterations: iters, converged, saturated, gap: isFinite(gap) ? gap : 1,
   };
 }
 

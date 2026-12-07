@@ -15,7 +15,9 @@ const ITEMS: Item[] = [
 
 const LIMITS = [
   'Talep, tek bir kalibrasyon çiftine dayanan çekim modelinden gelir; gerçek trafik sayımı değildir.',
-  'Şarj hızı ve tüketim sabit varsayılır; sıcaklık yalnızca kış senaryosunda tüketim çarpanı olarak girer.',
+  'Tüketim sabittir; sıcaklık yalnızca kış senaryosunda tüketim çarpanı olarak girer. Şarj gücü %80’e kadar sabit, sonrasında doğrusal düşer.',
+  'Batarya seviyesi adımlarla (varsayılan %2) hesaplanır ve tüketim yukarı yuvarlanır; rota boyunca küçük bir fazla tüketim birikir, sonuçlar güvenli tarafta kalır.',
+  'Talep bir istasyonun kapasitesini aşarsa kuyruk kararlı olmaz: bekleme sınırsızdır, denge tanımsızdır ve ortalama bekleme yalnızca taşmayan rotalar için hesaplanır.',
   'Kuyruk M/M/c varsayar (Poisson gelişler, üstel şarj süresi). Gerçek şarj süreleri daha düzenli olabilir.',
   'Açgözlü yerleşim küresel en iyiyi garanti etmez; her adımda amaç fonksiyonunun düştüğünü garanti eder.',
 ];

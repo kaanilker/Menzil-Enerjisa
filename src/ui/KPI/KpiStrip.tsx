@@ -72,12 +72,12 @@ export function KpiStrip() {
       </div>
       <div className="kpi-figures">
         <Stat label="Hedefine ulaşan" hint="Şarj durağı bularak gideceği yere varabilen sürücülerin oranı."><AnimatedNumber value={k.g1 * 100} digits={1} suffix="%" /></Stat>
-        <Stat label="Ort. / uzun bekleme" hint="Bir sürücünün şarj sırasında ortalama ne kadar beklediği ve kötü durumda (yaklaşık her 20 sürücüden birinin) ne kadar beklediği." diff={<DiffChip value={k.meanWait} digits={0} unit=" dk" />}>
+        <Stat label="Ort. / uzun bekleme" hint={`Şarj sırasında ortalama ve kötü durumda (yaklaşık her 20 sürücüden birinin) bekleme. Yalnızca kapasitesi aşılmayan istasyonlar sayılır.${k.overloadedStations > 0 ? ` ${k.overloadedStations} istasyonda talep kapasiteyi aşıyor (yaklaşık ${k.overflowFlow.toFixed(0)} araç/sa fazla); orada sıra sınırsız uzar ve bu değerlere dahil değildir.` : ''}`} diff={<DiffChip value={k.meanWait} digits={0} unit=" dk" />}>
           <AnimatedNumber value={k.meanWait} digits={0} /> / <AnimatedNumber value={k.p95Wait} digits={0} /> <small>dk</small>
         </Stat>
         <Stat label="Araç menzili" hint="Dolu bataryayla yaklaşık kaç km gidilebilir (soğuk hava dahil)."><AnimatedNumber value={k.rangeKm} digits={0} /> <small>km</small></Stat>
         <Stat label="İstasyon / cihaz" hint="Açık istasyon sayısı ve toplam şarj cihazı sayısı."><AnimatedNumber value={k.stations} /> / <AnimatedNumber value={k.devices} /></Stat>
-        <Stat label="Yolculuk süresi" hint="Sürüş, şarj ve sırada bekleme süreleri toplamı." diff={<DiffChip value={k.trip.total} digits={0} unit=" dk" />}>
+        <Stat label="Yolculuk süresi" hint="Sürüş, şarj ve sırada bekleme süreleri toplamı (kapasitesi aşılan istasyondan geçen rotalar hariç)." diff={<DiffChip value={k.trip.total} digits={0} unit=" dk" />}>
           <AnimatedNumber value={k.trip.total / 60} digits={1} /> <small>sa</small>
         </Stat>
       </div>

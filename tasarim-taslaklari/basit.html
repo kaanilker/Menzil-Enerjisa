@@ -1,0 +1,1545 @@
+
+About
+Platform
+
+Expand
+
+
+
+
+
+
+
+
+
+
+
+
+
+Use as reference
+Export
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MENZİL — Şarj Ağı Planlama Aracı</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-page: #f9fafb;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f9fafb;
+        --ink-primary: #111827;
+        --ink-strong: #1f2937;
+        --ink-secondary: #4b5563;
+        --ink-muted: #6b7280;
+        --ink-map: #9ca3af;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --ok-bg: #dcfce7;
+        --ok-ink: #15803d;
+        --warn-bg: #fef3c7;
+        --warn-ink: #b45309;
+        --map-ground: #e5e7eb;
+        --map-road: #cbd5e1;
+        --map-ring: #dc2626;
+        --map-calm: #2e8b3d;
+        --map-busy: #d98200;
+        --map-new: #16a34a;
+        --shadow-btn: 0 1px 2px rgba(17, 24, 39, 0.05);
+        --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px rgba(17, 24, 39, 0.03);
+        --shadow-table: 0 1px 2px rgba(17, 24, 39, 0.03);
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-stat: 10px;
+        --radius-map: 14px;
+        --radius-lg: 16px;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-page);
+        color: var(--ink-primary);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      /* Top Navigation */
+      .site-nav {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        height: 64px;
+        width: 100%;
+      }
+      .nav-inner {
+        max-width: 1168px;
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: var(--ink-primary);
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 700;
+        letter-spacing: 0.64px;
+        text-transform: uppercase;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .nav-link {
+        position: relative;
+        background: none;
+        border: 0;
+        padding: 4px 0;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        transition: color 150ms ease;
+      }
+      .nav-link:hover {
+        color: var(--ink-primary);
+      }
+      .nav-link.active {
+        color: var(--ink-primary);
+        font-weight: 600;
+      }
+      .nav-link.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -5px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+      .seg-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px;
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .seg-btn {
+        height: 30px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        background: transparent;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+      }
+      .seg-btn:hover:not(.active) {
+        color: var(--ink-primary);
+      }
+      .seg-btn.active {
+        background: var(--bg-surface);
+        border-color: var(--border-strong);
+        color: var(--ink-strong);
+        box-shadow: var(--shadow-btn);
+      }
+      /* Main Workspace */
+      .workspace {
+        max-width: 1168px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+      }
+      /* Toolbar Row */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .chips {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        height: 38px;
+        padding: 0 18px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        color: var(--ink-secondary);
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+      }
+      .chip:hover:not(.active):not(:disabled) {
+        border-color: var(--border-strong);
+        color: var(--ink-primary);
+      }
+      .chip.active {
+        background: var(--ink-primary);
+        border-color: var(--ink-primary);
+        color: #ffffff;
+      }
+      .chip:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .sample-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+      /* Demo Card with subtle dot grid */
+      .mock-wrap {
+        position: relative;
+        margin-bottom: 24px;
+      }
+      .mock-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -14px -18px -18px -18px;
+        background-image: radial-gradient(rgba(37, 99, 235, 0.16) 1.2px, transparent 1.2px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 55%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 55%, transparent 100%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .mock {
+        position: relative;
+        z-index: 1;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 28px;
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 28px;
+        align-items: stretch;
+      }
+      /* Left Column */
+      .left-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .verdict {
+        margin: 0;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 700;
+        letter-spacing: -0.48px;
+        color: var(--ink-primary);
+        min-height: 64px;
+        transition: opacity 220ms ease;
+      }
+      .verdict.loading {
+        color: var(--ink-muted);
+      }
+      .bignums {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .stat-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-stat);
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .stat-val {
+        font-size: 28px;
+        line-height: 34px;
+        font-weight: 700;
+        letter-spacing: -0.7px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-primary);
+        transition: color 220ms ease;
+      }
+      .stat-val.warn {
+        color: var(--warn-ink);
+      }
+      .stat-val.ok {
+        color: var(--ok-ink);
+      }
+      .stat-cap {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+      /* Action & After-strip */
+      .action-area {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .btn-primary {
+        height: 44px;
+        padding: 0 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: var(--shadow-btn);
+        transition: background 150ms ease, transform 120ms ease;
+        width: 100%;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+      .btn-primary svg {
+        transition: transform 150ms ease;
+      }
+      .btn-primary:hover svg {
+        transform: translateX(3px);
+      }
+      .btn-secondary {
+        height: 44px;
+        padding: 0 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--ink-secondary);
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+      }
+      .after2 {
+        background: var(--accent-soft);
+        border: 1px solid #bfdbfe;
+        border-radius: var(--radius-stat);
+        padding: 14px 16px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        animation: revealStrip 320ms ease-out;
+      }
+      .after2.visible {
+        display: flex;
+      }
+      @keyframes revealStrip {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .after-headline {
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 700;
+        color: var(--ink-primary);
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .after-detail {
+        font-size: 13px;
+        line-height: 19px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+      .btn-link {
+        align-self: flex-start;
+        background: none;
+        border: 0;
+        padding: 2px 0;
+        margin-top: 2px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .btn-link:hover {
+        color: var(--accent-hover);
+      }
+      /* Right Column: Map */
+      .right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .mapbox {
+        position: relative;
+        width: 100%;
+        height: 440px;
+        border-radius: var(--radius-map);
+        background: var(--map-ground);
+        overflow: hidden;
+        cursor: default;
+      }
+      .mapbox canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .map-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .dot.calm {
+        background: var(--map-calm);
+      }
+      .dot.busy {
+        background: var(--map-busy);
+      }
+      .dot.closed {
+        background: var(--ink-muted);
+      }
+      .dot.flow {
+        background: var(--accent);
+      }
+      .map-note {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+        color: var(--ink-muted);
+      }
+      /* Lower Split: Tests + Table */
+      .lower-grid {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .panel-title {
+        margin: 0 0 14px;
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+      /* 3 Network Tests */
+      .tests-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .test-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: var(--shadow-table);
+      }
+      .test-q {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 20px;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+      .badge {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 700;
+      }
+      .badge.ok {
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+      }
+      .badge.warn {
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+      }
+      /* Station Table */
+      .tcard {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-table);
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+      }
+      thead th {
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 12.5px;
+        line-height: 16px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        background: var(--bg-subtle);
+        border-bottom: 1px solid var(--border);
+      }
+      tbody td {
+        padding: 13px 16px;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        border-bottom: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .st-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: var(--ink-primary);
+      }
+      .st-closed {
+        font-weight: 500;
+        color: var(--ink-muted);
+        font-size: 12.5px;
+      }
+      .st-new-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .occ-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .occ-bar {
+        width: 56px;
+        height: 6px;
+        border-radius: 99px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .occ-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--map-calm);
+        transition: width 260ms ease;
+      }
+      .occ-fill.high {
+        background: var(--map-busy);
+      }
+      .wait-warn {
+        color: var(--warn-ink);
+        font-weight: 600;
+      }
+      /* Responsive */
+      @media (max-width: 1080px) {
+        .mock {
+          grid-template-columns: 1fr;
+        }
+        .lower-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 760px) {
+        .site-nav {
+          height: auto;
+          padding: 12px 0;
+        }
+        .nav-inner {
+          flex-wrap: wrap;
+          padding: 0 16px;
+        }
+        .nav-links {
+          order: 3;
+          width: 100%;
+          justify-content: flex-start;
+          padding-top: 8px;
+          border-top: 1px solid var(--border);
+        }
+        .workspace {
+          padding: 16px 16px 36px;
+        }
+        .mock {
+          padding: 20px;
+        }
+        .bignums {
+          grid-template-columns: 1fr;
+        }
+        .mapbox {
+          height: 360px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+<div style="position:sticky;top:0;z-index:99999;background:#b45309;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center">TASARIM TASLAĞI — buradaki sayılar elle yazılmış örnek değerlerdir, MENZİL modelinin çıktısı DEĞİLDİR. Gerçek hesap için uygulamayı (npm run dev) kullanın.</div>
+    <header class="site-nav">
+      <div class="nav-inner">
+        <a href="#" class="brand" aria-label="MENZİL Ana sayfa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="#111827" stroke-width="1.75" />
+            <path d="M12 2.5A9.5 9.5 0 0 0 12 21.5Z" fill="#111827" />
+          </svg>
+          MENZİL
+        </a>
+        <nav class="nav-links" aria-label="Sayfalar">
+          <button type="button" class="nav-link active" aria-current="page">Ana sayfa</button>
+          <button type="button" class="nav-link">Nasıl çalışır</button>
+          <button type="button" class="nav-link">Proje</button>
+        </nav>
+        <div class="seg-switch" role="radiogroup" aria-label="Görünüm modu">
+          <button type="button" class="seg-btn active" role="radio" aria-checked="true">Basit</button>
+          <button type="button" class="seg-btn" role="radio" aria-checked="false">Ayrıntılı</button>
+        </div>
+      </div>
+    </header>
+    <main class="workspace">
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Senaryo seçimi">
+          <button type="button" class="chip active" data-scenario="normal">Sıradan gün</button>
+          <button type="button" class="chip" data-scenario="holiday">Bayram</button>
+          <button type="button" class="chip" data-scenario="winter">Soğuk kış</button>
+        </div>
+        <span class="sample-tag">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          Veriler örnek amaçlıdır
+        </span>
+      </div>
+      <section class="mock-wrap" aria-label="Canlı ağ benzetimi">
+        <div class="mock">
+          <div class="left-col">
+            <div>
+              <p class="verdict" id="verdict" aria-live="polite">
+                Her 100 sürücüden yaklaşık 12'si şarj yüzünden yolda sorun yaşıyor. En çok zorlanan yer: Bolu.
+              </p>
+            </div>
+            <div class="bignums">
+              <div class="stat-box">
+                <span class="stat-val warn" id="kpi-issue">%12</span>
+                <span class="stat-cap">sorun yaşayan sürücü</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="kpi-wait">4 dk</span>
+                <span class="stat-cap">ortalama sıra bekleme</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="kpi-open">11 / 38</span>
+                <span class="stat-cap">açık istasyon / cihaz</span>
+              </div>
+            </div>
+            <div class="action-area">
+              <button type="button" class="btn-primary" id="btn-opt">
+                <span id="btn-opt-label">İstasyon ekle</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="13 6 19 12 13 18" />
+                </svg>
+              </button>
+              <div class="after2" id="after-strip" aria-live="polite">
+                <div class="after-headline">
+                  <span id="after-compare">Önce %12 → Sonra %3,5</span>
+                </div>
+                <div class="after-detail" id="after-detail">+3 istasyon (haritada "yeni" yazanlar)</div>
+                <button type="button" class="btn-link" id="btn-reset">İlk haline dön</button>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="mapbox" role="img" aria-label="Marmara bölgesi şarj ağı ve akan araç haritası">
+              <canvas id="marmara-map"></canvas>
+            </div>
+            <div class="map-bar">
+              <div class="legend">
+                <span class="legend-item"><span class="dot calm"></span>rahat</span>
+                <span class="legend-item"><span class="dot busy"></span>kalabalık</span>
+                <span class="legend-item"><span class="dot closed"></span>kapalı</span>
+                <span class="legend-item"><span class="dot flow"></span>akan araçlar</span>
+              </div>
+              <span class="map-note">Marmara koridoru · etkileşimsiz görünüm</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="lower-grid" aria-label="Ağ testleri ve istasyon listesi">
+        <div>
+          <h2 class="panel-title">Ağ üç testi geçiyor mu?</h2>
+          <div class="tests-list" id="tests-list"></div>
+        </div>
+        <div>
+          <h2 class="panel-title">İstasyonlar tek tek</h2>
+          <div class="tcard">
+            <table>
+              <thead>
+                <tr>
+                  <th>İstasyon</th>
+                  <th>Cihaz</th>
+                  <th>Doluluk</th>
+                  <th>Ortalama bekleme</th>
+                </tr>
+              </thead>
+              <tbody id="station-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const SCENARIOS = {
+        normal: {
+          verdict: "Her 100 sürücüden yaklaşık 12'si şarj yüzünden yolda sorun yaşıyor. En çok zorlanan yer: Bolu.",
+          optVerdict: "Neredeyse herkes yolculuğunu rahatça yapabiliyor. Yeni istasyonlar yükü dengeledi.",
+          issue: 12,
+          optIssue: 3.5,
+          wait: 4,
+          optWait: 2,
+          openStations: 11,
+          chargers: 38,
+          addedStations: 3,
+          addedChargers: 9,
+          tests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: true,
+              text: "Evet, her yere varılıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: false,
+              text: "Bazı istasyonlarda uzun sıra var"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: true,
+              text: "Yollar açık kalıyor"
+            }
+          ],
+          optTests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: true,
+              text: "Evet, her yere varılıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: true,
+              text: "Evet, sıralar kısa"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: true,
+              text: "Yollar açık kalıyor"
+            }
+          ],
+          stations: [{
+              name: "Bolu",
+              devices: 3,
+              occ: 82,
+              wait: 19,
+              closed: false
+            },
+            {
+              name: "Tekirdağ",
+              devices: 2,
+              occ: 78,
+              wait: 17,
+              closed: false
+            },
+            {
+              name: "Edirne",
+              devices: 2,
+              occ: 48,
+              wait: 6,
+              closed: true
+            },
+            {
+              name: "İstanbul Çıkışı",
+              devices: 4,
+              occ: 44,
+              wait: 5,
+              closed: false
+            },
+            {
+              name: "Kuzey Marmara",
+              devices: 3,
+              occ: 41,
+              wait: 5,
+              closed: false
+            },
+            {
+              name: "Kocaeli",
+              devices: 3,
+              occ: 39,
+              wait: 4,
+              closed: false
+            },
+            {
+              name: "Sakarya",
+              devices: 3,
+              occ: 36,
+              wait: 4,
+              closed: false
+            },
+            {
+              name: "Düzce",
+              devices: 2,
+              occ: 28,
+              wait: 3,
+              closed: false
+            },
+            {
+              name: "Yalova",
+              devices: 2,
+              occ: 24,
+              wait: 3,
+              closed: true
+            },
+            {
+              name: "Gebze",
+              devices: 4,
+              occ: 22,
+              wait: 2,
+              closed: false
+            }
+          ]
+        },
+        holiday: {
+          verdict: "Bayram yoğunluğunda her 100 sürücüden 34'ü uzun sıra bekliyor. En çok zorlanan yer: Bolu.",
+          optVerdict: "Yeni istasyonlarla bayram yoğunluğu yarıdan fazla azaldı.",
+          issue: 34,
+          optIssue: 11,
+          wait: 16,
+          optWait: 6,
+          openStations: 11,
+          chargers: 38,
+          addedStations: 3,
+          addedChargers: 12,
+          tests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: true,
+              text: "Evet, her yere varılıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: false,
+              text: "Bazı istasyonlarda uzun sıra var"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: false,
+              text: "Bazı sürücüler yolda kalır"
+            }
+          ],
+          optTests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: true,
+              text: "Evet, her yere varılıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: true,
+              text: "Evet, sıralar kısa"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: true,
+              text: "Yollar açık kalıyor"
+            }
+          ],
+          stations: [{
+              name: "Bolu",
+              devices: 3,
+              occ: 96,
+              wait: 34,
+              closed: false
+            },
+            {
+              name: "Tekirdağ",
+              devices: 2,
+              occ: 91,
+              wait: 28,
+              closed: false
+            },
+            {
+              name: "İstanbul Çıkışı",
+              devices: 4,
+              occ: 84,
+              wait: 19,
+              closed: false
+            },
+            {
+              name: "Kocaeli",
+              devices: 3,
+              occ: 79,
+              wait: 16,
+              closed: false
+            },
+            {
+              name: "Sakarya",
+              devices: 3,
+              occ: 74,
+              wait: 14,
+              closed: false
+            },
+            {
+              name: "Kuzey Marmara",
+              devices: 3,
+              occ: 68,
+              wait: 11,
+              closed: false
+            },
+            {
+              name: "Düzce",
+              devices: 2,
+              occ: 62,
+              wait: 9,
+              closed: false
+            },
+            {
+              name: "Edirne",
+              devices: 2,
+              occ: 52,
+              wait: 7,
+              closed: true
+            }
+          ]
+        },
+        winter: {
+          verdict: "Soğuk havada menzil kısalıyor; her 100 sürücüden 21'i yolda sorun yaşıyor.",
+          optVerdict: "Kış koşullarında kritik koridorlar yeni istasyonlarla güvenceye alındı.",
+          issue: 21,
+          optIssue: 6.5,
+          wait: 9,
+          optWait: 4,
+          openStations: 11,
+          chargers: 38,
+          addedStations: 3,
+          addedChargers: 9,
+          tests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: false,
+              text: "Bazı yerlere varılamıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: false,
+              text: "Bazı istasyonlarda uzun sıra var"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: false,
+              text: "Bazı sürücüler yolda kalır"
+            }
+          ],
+          optTests: [{
+              q: "Her şehre gidilebiliyor mu?",
+              ok: true,
+              text: "Evet, her yere varılıyor"
+            },
+            {
+              q: "Şarj sırası kısa mı?",
+              ok: true,
+              text: "Evet, sıralar kısa"
+            },
+            {
+              q: "Biri bozulursa ne olur?",
+              ok: true,
+              text: "Yollar açık kalıyor"
+            }
+          ],
+          stations: [{
+              name: "Bolu",
+              devices: 3,
+              occ: 89,
+              wait: 24,
+              closed: false
+            },
+            {
+              name: "Tekirdağ",
+              devices: 2,
+              occ: 83,
+              wait: 18,
+              closed: false
+            },
+            {
+              name: "Düzce",
+              devices: 2,
+              occ: 76,
+              wait: 16,
+              closed: false
+            },
+            {
+              name: "Kuzey Marmara",
+              devices: 3,
+              occ: 64,
+              wait: 9,
+              closed: false
+            },
+            {
+              name: "Kocaeli",
+              devices: 3,
+              occ: 58,
+              wait: 7,
+              closed: false
+            },
+            {
+              name: "Sakarya",
+              devices: 3,
+              occ: 54,
+              wait: 6,
+              closed: false
+            },
+            {
+              name: "İstanbul Çıkışı",
+              devices: 4,
+              occ: 51,
+              wait: 5,
+              closed: false
+            },
+            {
+              name: "Yalova",
+              devices: 2,
+              occ: 35,
+              wait: 4,
+              closed: true
+            }
+          ]
+        }
+      };
+      let currentScenario = "normal";
+      let isOptimized = false;
+      let isSearching = false;
+      let searchTimer = null;
+      const elVerdict = document.getElementById("verdict");
+      const elIssue = document.getElementById("kpi-issue");
+      const elWait = document.getElementById("kpi-wait");
+      const elOpen = document.getElementById("kpi-open");
+      const elBtnOpt = document.getElementById("btn-opt");
+      const elBtnOptLabel = document.getElementById("btn-opt-label");
+      const elAfterStrip = document.getElementById("after-strip");
+      const elAfterCompare = document.getElementById("after-compare");
+      const elAfterDetail = document.getElementById("after-detail");
+      const elBtnReset = document.getElementById("btn-reset");
+      const elTestsList = document.getElementById("tests-list");
+      const elTbody = document.getElementById("station-tbody");
+      const chips = Array.from(document.querySelectorAll(".chip"));
+      function fmtNum(n) {
+        return String(n).replace(".", ",");
+      }
+      function renderUI() {
+        const s = SCENARIOS[currentScenario];
+        const issue = isOptimized ? s.optIssue : s.issue;
+        const wait = isOptimized ? s.optWait : s.wait;
+        const open = isOptimized ? s.openStations + s.addedStations : s.openStations;
+        const chargers = isOptimized ? s.chargers + s.addedChargers : s.chargers;
+        elVerdict.classList.remove("loading");
+        elVerdict.textContent = isOptimized ? s.optVerdict : s.verdict;
+        elIssue.textContent = "%" + fmtNum(issue);
+        elIssue.className = "stat-val " + (issue >= 10 ? "warn" : "ok");
+        elWait.textContent = wait + " dk";
+        elWait.className = "stat-val " + (wait >= 12 ? "warn" : "");
+        elOpen.textContent = open + " / " + chargers;
+        if (isOptimized) {
+          elAfterStrip.classList.add("visible");
+          elAfterCompare.textContent = `Önce %${fmtNum(s.issue)} → Sonra %${fmtNum(s.optIssue)}`;
+          elAfterDetail.textContent = `+${s.addedStations} istasyon (haritada "yeni" yazanlar)`;
+        } else {
+          elAfterStrip.classList.remove("visible");
+        }
+        // Render 3 tests
+        const tests = isOptimized ? s.optTests : s.tests;
+        elTestsList.innerHTML = tests.map(t => `
+        <div class="test-card">
+          <p class="test-q">${t.q}</p>
+          <span class="badge ${t.ok ? "ok" : "warn"}">
+            ${t.ok
+              ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`
+              : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+            }
+            ${t.text}
+          </span>
+        </div>
+      `).join("");
+        // Render table
+        let rows = s.stations.map(st => {
+          const occ = isOptimized ? Math.max(18, Math.round(st.occ * 0.62)) : st.occ;
+          const w = isOptimized ? Math.max(2, Math.round(st.wait * 0.45)) : st.wait;
+          return {
+            ...st,
+            occ,
+            wait: w,
+            isNew: false
+          };
+        });
+        if (isOptimized) {
+          rows.push({
+            name: "Bolu Doğu",
+            devices: 3,
+            occ: 34,
+            wait: 3,
+            closed: false,
+            isNew: true
+          }, {
+            name: "Tekirdağ Çıkışı",
+            devices: 3,
+            occ: 31,
+            wait: 3,
+            closed: false,
+            isNew: true
+          }, {
+            name: "Sapanca",
+            devices: 3,
+            occ: 28,
+            wait: 2,
+            closed: false,
+            isNew: true
+          });
+        }
+        rows.sort((a, b) => b.wait - a.wait);
+        elTbody.innerHTML = rows.slice(0, 8).map(r => {
+          const isLong = r.wait > 15;
+          return `
+          <tr>
+            <td>
+              <span class="st-name">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${r.closed ? "#6b7280" : r.isNew ? "#2563eb" : "#16a34a"}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                ${r.name}
+                ${r.closed ? `<span class="st-closed">(kapalı)</span>` : ""}
+                ${r.isNew ? `<span class="st-new-pill">yeni</span>` : ""}
+              </span>
+            </td>
+            <td>${r.devices}</td>
+            <td>
+              <span class="occ-wrap">
+                <span class="occ-bar"><span class="occ-fill ${r.occ >= 75 ? "high" : ""}" style="width:${r.occ}%"></span></span>
+                %${r.occ}
+              </span>
+            </td>
+            <td class="${isLong ? "wait-warn" : ""}">
+              ${isLong ? `${r.wait} dk · çok uzun` : `${r.wait} dk`}
+            </td>
+          </tr>
+        `;
+        }).join("");
+      }
+      chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          if (isSearching) return;
+          chips.forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentScenario = chip.dataset.scenario;
+          isOptimized = false;
+          renderUI();
+        });
+      });
+      elBtnOpt.addEventListener("click", () => {
+        if (isSearching) {
+          clearTimeout(searchTimer);
+          isSearching = false;
+          elBtnOptLabel.textContent = "İstasyon ekle";
+          chips.forEach(c => c.disabled = false);
+          renderUI();
+          return;
+        }
+        isSearching = true;
+        chips.forEach(c => c.disabled = true);
+        elBtnOptLabel.textContent = "Aranıyor… (durdur)";
+        elVerdict.classList.add("loading");
+        elVerdict.textContent = "En uygun yeni istasyon yerleri hesaplanıyor…";
+        searchTimer = setTimeout(() => {
+          isSearching = false;
+          isOptimized = true;
+          chips.forEach(c => c.disabled = false);
+          elBtnOptLabel.textContent = "İstasyon ekle";
+          renderUI();
+        }, 650);
+      });
+      elBtnReset.addEventListener("click", () => {
+        isOptimized = false;
+        renderUI();
+      });
+      // Live Marmara Canvas Map
+      const canvas = document.getElementById("marmara-map");
+      const ctx = canvas.getContext("2d");
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const NODES = [{
+          id: "edirne",
+          label: "Edirne",
+          x: 0.11,
+          y: 0.25,
+          status: "closed"
+        },
+        {
+          id: "tekirdag",
+          label: "Tekirdağ",
+          x: 0.21,
+          y: 0.56,
+          status: "busy"
+        },
+        {
+          id: "kuzey",
+          label: "Kuzey Marmara",
+          x: 0.42,
+          y: 0.26,
+          status: "calm"
+        },
+        {
+          id: "ist",
+          label: "İstanbul Çıkışı",
+          x: 0.43,
+          y: 0.45,
+          status: "calm",
+          ring: true
+        },
+        {
+          id: "gebze",
+          label: "Gebze",
+          x: 0.55,
+          y: 0.51,
+          status: "calm"
+        },
+        {
+          id: "yalova",
+          label: "Yalova",
+          x: 0.50,
+          y: 0.72,
+          status: "closed"
+        },
+        {
+          id: "kocaeli",
+          label: "Kocaeli",
+          x: 0.65,
+          y: 0.49,
+          status: "calm"
+        },
+        {
+          id: "sakarya",
+          label: "Sakarya",
+          x: 0.75,
+          y: 0.51,
+          status: "calm"
+        },
+        {
+          id: "duzce",
+          label: "Düzce",
+          x: 0.84,
+          y: 0.46,
+          status: "calm"
+        },
+        {
+          id: "bolu",
+          label: "Bolu",
+          x: 0.91,
+          y: 0.58,
+          status: "busy"
+        }
+      ];
+      const NEW_NODES = [{
+          id: "new1",
+          label: "Bolu Doğu",
+          x: 0.87,
+          y: 0.52
+        },
+        {
+          id: "new2",
+          label: "Tekirdağ Çıkışı",
+          x: 0.31,
+          y: 0.51
+        },
+        {
+          id: "new3",
+          label: "Sapanca",
+          x: 0.70,
+          y: 0.55
+        }
+      ];
+      const EDGES = [
+        [0, 1, 2.5],
+        [1, 3, 4],
+        [0, 2, 2.5],
+        [2, 3, 4.5],
+        [2, 6, 3.5],
+        [3, 4, 6],
+        [4, 5, 2.5],
+        [4, 6, 5.5],
+        [6, 7, 5],
+        [7, 8, 4.5],
+        [8, 9, 4.5],
+        [5, 7, 2]
+      ];
+      // Flowing vehicles
+      const vehicles = [];
+      for (let i = 0; i < 34; i++) {
+        const edgeIdx = i % EDGES.length;
+        vehicles.push({
+          edge: edgeIdx,
+          t: (i * 0.17) % 1,
+          speed: 0.0016 + (i % 4) * 0.00045,
+          dir: i % 2 === 0 ? 1 : -1
+        });
+      }
+      let width = 600,
+        height = 440;
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(canvas.parentElement);
+      resizeCanvas();
+      let pulse = 0;
+      function drawMap() {
+        ctx.clearRect(0, 0, width, height);
+        // Subtle map background + Sea of Marmara shape
+        ctx.fillStyle = "#eceff3";
+        ctx.fillRect(0, 0, width, height);
+        // Faint grid lines
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < width; gx += 64) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, height);
+          ctx.stroke();
+        }
+        for (let gy = 40; gy < height; gy += 64) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(width, gy);
+          ctx.stroke();
+        }
+        // Stylized Sea of Marmara water band
+        ctx.fillStyle = "#dbeafe";
+        ctx.beginPath();
+        ctx.moveTo(width * 0.14, height * 0.68);
+        ctx.quadraticCurveTo(width * 0.34, height * 0.56, width * 0.48, height * 0.64);
+        ctx.quadraticCurveTo(width * 0.56, height * 0.72, width * 0.44, height * 0.86);
+        ctx.quadraticCurveTo(width * 0.26, height * 0.90, width * 0.14, height * 0.68);
+        ctx.closePath();
+        ctx.fill();
+        // Roads
+        EDGES.forEach(([aIdx, bIdx, weight]) => {
+          const a = NODES[aIdx];
+          const b = NODES[bIdx];
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = weight + 2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(a.x * width, a.y * height);
+          ctx.lineTo(b.x * width, b.y * height);
+          ctx.stroke();
+        });
+        // Istanbul red ring
+        const ist = NODES[3];
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(ist.x * width, ist.y * height, 18, 0, Math.PI * 2);
+        ctx.stroke();
+        // Flowing blue vehicle dots
+        const speedMult = currentScenario === "holiday" ? 1.5 : 1;
+        vehicles.forEach(v => {
+          if (!prefersReduced) {
+            v.t += v.speed * speedMult * v.dir;
+            if (v.t > 1) v.t = 0;
+            if (v.t < 0) v.t = 1;
+          }
+          const [aIdx, bIdx] = EDGES[v.edge];
+          const a = NODES[aIdx];
+          const b = NODES[bIdx];
+          const vx = (a.x + (b.x - a.x) * v.t) * width;
+          const vy = (a.y + (b.y - a.y) * v.t) * height;
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.arc(vx, vy, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Station nodes
+        pulse += 0.04;
+        NODES.forEach(n => {
+          const nx = n.x * width;
+          const ny = n.y * height;
+          let status = n.status;
+          if (isOptimized && status === "busy") status = "calm";
+          if (!isOptimized && currentScenario === "holiday" && (n.id === "ist" || n.id === "kocaeli")) {
+            status = "busy";
+          }
+          const color = status === "calm" ? "#2e8b3d" : status === "busy" ? "#d98200" : "#6b7280";
+          if (status === "busy" && !prefersReduced) {
+            const r = 10 + (Math.sin(pulse) * 0.5 + 0.5) * 9;
+            ctx.strokeStyle = "rgba(217, 130, 0, 0.35)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(nx, ny, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(nx, ny, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 7.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#111827";
+          ctx.beginPath();
+          ctx.arc(nx, ny, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          // City label with crisp white halo
+          ctx.font = "600 12px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "rgba(255,255,255,0.92)";
+          ctx.strokeText(n.label, nx, ny - 13);
+          ctx.fillStyle = "#111827";
+          ctx.fillText(n.label, nx, ny - 13);
+        });
+        // New optimized stations
+        if (isOptimized) {
+          NEW_NODES.forEach(n => {
+            const nx = n.x * width;
+            const ny = n.y * height;
+            ctx.strokeStyle = "rgba(37, 99, 235, 0.35)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(nx, ny, 13, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "#2563eb";
+            ctx.beginPath();
+            ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            // "yeni" pill
+            ctx.fillStyle = "#16a34a";
+            ctx.fillRect(nx - 16, ny + 10, 32, 16);
+            ctx.font = "700 10px Inter, system-ui, sans-serif";
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "center";
+            ctx.fillText("yeni", nx, ny + 21);
+          });
+        }
+        if (!prefersReduced) {
+          requestAnimationFrame(drawMap);
+        }
+      }
+      renderUI();
+      drawMap();
+    </script>
+  </body>
+</html>

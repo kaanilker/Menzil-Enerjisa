@@ -18,7 +18,7 @@ export const DEFAULT_PARAMS: Params = {
   budgetK: 5,
   deviceCost: 'mid',
   deltaKm: 15,
-  stepPct: 5,
+  stepPct: 2,
   failureRate: 0,
   seed: 1,
   quakeOn: false,
@@ -36,5 +36,8 @@ export const PRESETS: Preset[] = [
   { id: 'y2030', title: '2030 projeksiyonu', subtitle: 'Daha çok elektrikli araç', icon: 'trend', patch: { evShare: 15, demandScale: 1.3 } },
   { id: 'ultra', title: 'Ultra hızlı şarj', subtitle: 'Çok hızlı şarj cihazları', icon: 'bolt', patch: { powerKW: 300 } },
 ];
+
+/** Varsayılan istasyon başına cihaz sayısı (varsayım). */
+export const DEFAULT_DEVICES = 10;
 
 export const DEVICE_COST: Record<Params['deviceCost'], number> = { low: 40, mid: 150, high: 600 };

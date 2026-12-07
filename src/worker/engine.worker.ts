@@ -12,7 +12,7 @@ export type WorkerOut =
   | { type: 'eval'; id: number; result: EvalResult }
   | { type: 'optStep'; id: number; step: OptStep; result: EvalResult }
   | { type: 'optProgress'; id: number; frac: number; msg: string }
-  | { type: 'optDone'; id: number; stations: StationSpec[]; history: number[]; cancelled: boolean; result: EvalResult }
+  | { type: 'optDone'; id: number; stations: StationSpec[]; history: number[]; cancelled: boolean; reverted: boolean; result: EvalResult }
   | { type: 'error'; id: number; message: string };
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
@@ -32,7 +32,7 @@ ctx.onmessage = async (e: MessageEvent<WorkerIn>) => {
         shouldCancel: () => cancelled.has(m.id),
         yieldFn: () => new Promise<void>((res) => setTimeout(res, 0)),
       });
-      post({ type: 'optDone', id: m.id, stations: r.stations, history: r.history, cancelled: r.cancelled, result: evaluate(m.params, r.stations) });
+      post({ type: 'optDone', id: m.id, stations: r.stations, history: r.history, cancelled: r.cancelled, reverted: r.fullJ?.reverted ?? false, result: evaluate(m.params, r.stations) });
       cancelled.delete(m.id);
     }
   } catch (err) {

@@ -28,7 +28,7 @@ export const DEFS: Def[] = [
   r('Yeni istasyon', 'budgetK', 'En çok kaç istasyon eklensin', 0, 20, 1, 'adet', '“Ağı iyileştir” düğmesinin ekleyebileceği en fazla yeni istasyon sayısı.'),
   { kind: 'select', group: 'Yeni istasyon', key: 'deviceCost', label: 'Cihaz fiyatı', hint: 'Her ek şarj cihazı ne kadar pahalı sayılsın. Yüksekse sistem gereksiz cihaz eklemekten kaçınır.', options: [{ v: 'low', t: 'ucuz' }, { v: 'mid', t: 'orta' }, { v: 'high', t: 'pahalı' }] },
   r('Yeni istasyon', 'deltaKm', 'Olası konum aralığı', 5, 30, 1, 'km', 'Yeni istasyon için yol üzerinde kaç km’de bir konum denensin.'),
-  { kind: 'select', group: 'Hesap ayarı', key: 'stepPct', numeric: true, label: 'Hesap inceliği', hint: 'Batarya seviyesi hesapta kaç puanlık adımlarla ilerlesin. %5 daha ayrıntılı ama yavaş, %10 daha hızlı.', options: [{ v: 5, t: '%5 ince' }, { v: 10, t: '%10 hızlı' }] },
+  { kind: 'select', group: 'Hesap ayarı', key: 'stepPct', numeric: true, label: 'Hesap inceliği', hint: 'Batarya seviyesi hesapta kaç puanlık adımlarla ilerlesin. Adım küçüldükçe yukarı yuvarlama kaynaklı yapay fazla tüketim (kenar başına ≤ adım kadar) azalır; hesap biraz yavaşlar.', options: [{ v: 1, t: '%1 çok ince' }, { v: 2, t: '%2 ince (önerilen)' }, { v: 5, t: '%5 orta' }, { v: 10, t: '%10 hızlı' }] },
   r('Arıza ve deprem', 'failureRate', 'Rastgele arıza oranı', 0, 50, 1, '%', 'İstasyonların yüzde kaçı rastgele bozulsun.'),
   r('Arıza ve deprem', 'seed', 'Rastgelelik numarası', 1, 99, 1, '', 'Hangi istasyonların bozulacağını belirler. Aynı numara her seferinde aynı sonucu verir.'),
   { kind: 'toggle', group: 'Arıza ve deprem', key: 'quakeOn', label: 'Deprem olsun', hint: 'Fay hattına yakın istasyonlar kapanabilir.' },
